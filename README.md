@@ -1,41 +1,42 @@
-# Budget App V2 Refactor
+# Budget App
 
-This version keeps the V1 features but begins organizing the project like a real application.
+A personal finance and budgeting application built with Python, Flask, and SQLite.
 
-## Run
+Not Financial Advice. For educational purposes only.
 
-```bash
-pip install flask
-python app.py
-```
+Leveraged AI to develop application and strengthen development skills. 
 
-Open:
+## Features
 
-```text
-http://127.0.0.1:5000
-```
-
-## What changed
-
-- `app.py` now focuses mostly on routes and page flow.
-- `database.py` owns the SQLite connection and table setup.
-- `helpers.py` owns reusable date/month helper functions.
-- `finance_engine.py` owns calculations such as monthly summaries, charts data, and budget-vs-actual data.
-
-## Current Features Preserved
-
-- Budget setup
-- Expected monthly income
-- Categories
-- Transactions
-- Edit/delete transactions
-- Edit/delete categories
-- Month selector
+- Monthly budgeting
+- Transaction tracking
+- Budget vs actual reporting
 - Dashboard charts
+- Month selector
 - Recurring transactions
 - Category progress bars
-- Month display as `Jul 2026`
+- Edit/delete transactions
+- Edit/delete categories
 
-## Next Phase 2 Feature
+## Tech Stack
 
-Financial Health Score.
+- Python
+- Flask
+- SQLite
+- HTML
+- CSS
+
+## Planned Features
+
+- Financial Health Score
+- Monthly Insights
+- Goal Tracking
+- Net Worth Dashboard
+- Spending Forecasting
+- Budget Recommendations
+
+## How to Run
+
+```bash
+pip install -r requirements.txt
+python app.py
