@@ -1,0 +1,370 @@
+from datetime import date
+import calendar
+
+from flask import Flask, abort, redirect, render_template, request, url_for
+
+from database import get_db_connection, init_db
+from finance_engine import FinanceEngine
+from helpers import current_month, format_month, get_available_months
+
+app = Flask(__name__)
+finance_engine = FinanceEngine()
+
+
+@app.template_filter("month_format")
+def month_format(month):
+    return format_month(month)
+
+
+@app.context_processor
+def inject_selected_month():
+    return {"selected_month": request.args.get("month", current_month())}
+
+
+@app.route("/")
+def dashboard():
+    month = request.args.get("month", current_month())
+    summary = finance_engine.get_month_summary(month)
+    return render_template(
+        "dashboard.html",
+        summary=summary,
+        month=month,
+        available_months=get_available_months(month),
+    )
+
+
+@app.route("/budget", methods=["GET", "POST"])
+def budget():
+    conn = get_db_connection()
+    month = request.args.get("month", current_month())
+
+    if request.method == "POST":
+        form_type = request.form.get("form_type")
+
+        if form_type == "income":
+            expected_income = float(request.form.get("expected_income", 0) or 0)
+            month_value = request.form.get("month", current_month())
+            conn.execute(
+                """
+                INSERT INTO income_settings (month, expected_income)
+                VALUES (?, ?)
+                ON CONFLICT(month) DO UPDATE SET expected_income = excluded.expected_income
+                """,
+                (month_value, expected_income),
+            )
+
+        elif form_type == "category":
+            name = request.form.get("name", "").strip()
+            category_type = request.form.get("type")
+            monthly_budget = float(request.form.get("monthly_budget", 0) or 0)
+            if name:
+                conn.execute(
+                    """
+                    INSERT INTO categories (name, type, monthly_budget)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(name) DO UPDATE SET
+                        type = excluded.type,
+                        monthly_budget = excluded.monthly_budget
+                    """,
+                    (name, category_type, monthly_budget),
+                )
+
+        conn.commit()
+        conn.close()
+        if form_type == "income":
+            return redirect(url_for("budget", month=month_value))
+        return redirect(url_for("budget", month=month))
+
+    income_row = conn.execute(
+        "SELECT expected_income FROM income_settings WHERE month = ?", (month,)
+    ).fetchone()
+    categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
+    conn.close()
+
+    expected_income = income_row["expected_income"] if income_row else 0
+    return render_template(
+        "budget.html",
+        month=month,
+        expected_income=expected_income,
+        categories=categories,
+    )
+
+
+@app.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
+def edit_category(category_id):
+    month = request.args.get("month", current_month())
+    conn = get_db_connection()
+
+    category = conn.execute("SELECT * FROM categories WHERE id = ?", (category_id,)).fetchone()
+
+    if category is None:
+        conn.close()
+        abort(404)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        category_type = request.form.get("type")
+        monthly_budget = float(request.form.get("monthly_budget", 0) or 0)
+
+        if name:
+            conn.execute(
+                """
+                UPDATE categories
+                SET name = ?,
+                    type = ?,
+                    monthly_budget = ?
+                WHERE id = ?
+                """,
+                (name, category_type, monthly_budget, category_id),
+            )
+            conn.commit()
+
+        conn.close()
+        return redirect(url_for("budget", month=month))
+
+    conn.close()
+    return render_template("edit_category.html", category=category, month=month)
+
+
+@app.route("/categories/<int:category_id>/delete", methods=["POST"])
+def delete_category(category_id):
+    month = request.args.get("month", current_month())
+    conn = get_db_connection()
+
+    conn.execute("UPDATE transactions SET category_id = NULL WHERE category_id = ?", (category_id,))
+    conn.execute("UPDATE recurring_transactions SET category_id = NULL WHERE category_id = ?", (category_id,))
+    conn.execute("DELETE FROM categories WHERE id = ?", (category_id,))
+
+    conn.commit()
+    conn.close()
+    return redirect(url_for("budget", month=month))
+
+
+@app.route("/transactions", methods=["GET", "POST"])
+def transactions():
+    conn = get_db_connection()
+    month = request.args.get("month", current_month())
+
+    if request.method == "POST":
+        transaction_date = request.form.get("transaction_date") or date.today().isoformat()
+        description = request.form.get("description", "").strip()
+        category_id = request.form.get("category_id") or None
+        transaction_type = request.form.get("type")
+        amount = float(request.form.get("amount", 0) or 0)
+        notes = request.form.get("notes", "").strip()
+
+        if description and amount > 0:
+            conn.execute(
+                """
+                INSERT INTO transactions
+                    (transaction_date, description, category_id, type, amount, notes)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (transaction_date, description, category_id, transaction_type, amount, notes),
+            )
+            conn.commit()
+
+        conn.close()
+        return redirect(url_for("transactions", month=transaction_date[:7]))
+
+    categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
+    transaction_rows = conn.execute(
+        """
+        SELECT t.*, c.name AS category_name
+        FROM transactions t
+        LEFT JOIN categories c ON t.category_id = c.id
+        WHERE substr(t.transaction_date, 1, 7) = ?
+        ORDER BY t.transaction_date DESC, t.id DESC
+        """,
+        (month,),
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "transactions.html",
+        categories=categories,
+        transactions=transaction_rows,
+        today=date.today().isoformat() if month == current_month() else f"{month}-01",
+        month=month,
+        available_months=get_available_months(month),
+    )
+
+
+@app.route("/transactions/<int:transaction_id>/edit", methods=["GET", "POST"])
+def edit_transaction(transaction_id):
+    conn = get_db_connection()
+
+    transaction = conn.execute("SELECT * FROM transactions WHERE id = ?", (transaction_id,)).fetchone()
+
+    if transaction is None:
+        conn.close()
+        abort(404)
+
+    if request.method == "POST":
+        transaction_date = request.form.get("transaction_date") or date.today().isoformat()
+        description = request.form.get("description", "").strip()
+        category_id = request.form.get("category_id") or None
+        transaction_type = request.form.get("type")
+        amount = float(request.form.get("amount", 0) or 0)
+        notes = request.form.get("notes", "").strip()
+
+        if description and amount > 0:
+            conn.execute(
+                """
+                UPDATE transactions
+                SET transaction_date = ?,
+                    description = ?,
+                    category_id = ?,
+                    type = ?,
+                    amount = ?,
+                    notes = ?
+                WHERE id = ?
+                """,
+                (transaction_date, description, category_id, transaction_type, amount, notes, transaction_id),
+            )
+            conn.commit()
+
+        conn.close()
+        return redirect(url_for("transactions", month=transaction_date[:7]))
+
+    categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
+    conn.close()
+
+    return render_template(
+        "edit_transaction.html",
+        transaction=transaction,
+        categories=categories,
+        month=transaction["transaction_date"][:7],
+    )
+
+
+@app.route("/transactions/<int:transaction_id>/delete", methods=["POST"])
+def delete_transaction(transaction_id):
+    conn = get_db_connection()
+    transaction = conn.execute(
+        "SELECT transaction_date FROM transactions WHERE id = ?", (transaction_id,)
+    ).fetchone()
+    month = transaction["transaction_date"][:7] if transaction else current_month()
+    conn.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("transactions", month=month))
+
+
+@app.route("/recurring", methods=["GET", "POST"])
+def recurring():
+    conn = get_db_connection()
+    month = request.args.get("month", current_month())
+
+    if request.method == "POST":
+        description = request.form.get("description", "").strip()
+        category_id = request.form.get("category_id") or None
+        transaction_type = request.form.get("type")
+        amount = float(request.form.get("amount", 0) or 0)
+        day_of_month = int(request.form.get("day_of_month", 1) or 1)
+        notes = request.form.get("notes", "").strip()
+
+        day_of_month = max(1, min(day_of_month, 31))
+
+        if description and amount > 0:
+            conn.execute(
+                """
+                INSERT INTO recurring_transactions
+                    (description, category_id, type, amount, day_of_month, notes, active)
+                VALUES (?, ?, ?, ?, ?, ?, 1)
+                """,
+                (description, category_id, transaction_type, amount, day_of_month, notes),
+            )
+            conn.commit()
+
+        conn.close()
+        return redirect(url_for("recurring", month=month))
+
+    categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
+    recurring_rows = conn.execute(
+        """
+        SELECT r.*, c.name AS category_name
+        FROM recurring_transactions r
+        LEFT JOIN categories c ON r.category_id = c.id
+        ORDER BY r.type, r.day_of_month, r.description
+        """
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "recurring.html",
+        categories=categories,
+        recurring_transactions=recurring_rows,
+        month=month,
+        available_months=get_available_months(month),
+    )
+
+
+@app.route("/recurring/generate", methods=["POST"])
+def generate_recurring():
+    month = request.form.get("month", current_month())
+    year, month_number = [int(part) for part in month.split("-")]
+    last_day = calendar.monthrange(year, month_number)[1]
+
+    conn = get_db_connection()
+    recurring_rows = conn.execute(
+        "SELECT * FROM recurring_transactions WHERE active = 1 ORDER BY day_of_month, description"
+    ).fetchall()
+
+    for row in recurring_rows:
+        transaction_day = min(row["day_of_month"], last_day)
+        transaction_date = f"{month}-{transaction_day:02d}"
+
+        existing = conn.execute(
+            """
+            SELECT id FROM transactions
+            WHERE substr(transaction_date, 1, 7) = ?
+              AND generated_from_recurring_id = ?
+            """,
+            (month, row["id"]),
+        ).fetchone()
+
+        if existing:
+            continue
+
+        conn.execute(
+            """
+            INSERT INTO transactions
+                (transaction_date, description, category_id, type, amount, notes, generated_from_recurring_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (transaction_date, row["description"], row["category_id"], row["type"], row["amount"], row["notes"], row["id"]),
+        )
+
+    conn.commit()
+    conn.close()
+    return redirect(url_for("transactions", month=month))
+
+
+@app.route("/recurring/<int:recurring_id>/delete", methods=["POST"])
+def delete_recurring(recurring_id):
+    month = request.args.get("month", current_month())
+    conn = get_db_connection()
+    conn.execute("DELETE FROM recurring_transactions WHERE id = ?", (recurring_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("recurring", month=month))
+
+
+@app.route("/reports")
+def reports():
+    month = request.args.get("month", current_month())
+    summary = finance_engine.get_month_summary(month)
+    budget_vs_actual = finance_engine.get_budget_vs_actual(month)
+    return render_template(
+        "reports.html",
+        month=month,
+        summary=summary,
+        budget_vs_actual=budget_vs_actual,
+        available_months=get_available_months(month),
+    )
+
+
+if __name__ == "__main__":
+    init_db()
+    app.run(debug=True)

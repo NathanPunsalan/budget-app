@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Budget App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Personal Budget App</h1>
+        <nav>
+            <a href="{{ url_for('dashboard', month=selected_month) }}">Dashboard</a>
+            <a href="{{ url_for('budget', month=selected_month) }}">Budget Setup</a>
+            <a href="{{ url_for('transactions', month=selected_month) }}">Transactions</a>
+            <a href="{{ url_for('recurring', month=selected_month) }}">Recurring</a>
+            <a href="{{ url_for('reports', month=selected_month) }}">Reports</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

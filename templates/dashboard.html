@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <h2>Dashboard</h2>
+    <p>Month: {{ summary.month | month_format }}</p>
+    {% include "month_selector.html" %}
+</section>
+
+<section class="cards">
+    <div class="card">
+        <h3>Expected Income</h3>
+        <p>${{ "%.2f"|format(summary.expected_income) }}</p>
+    </div>
+    <div class="card">
+        <h3>Actual Income</h3>
+        <p>${{ "%.2f"|format(summary.actual_income) }}</p>
+    </div>
+    <div class="card">
+        <h3>Expenses</h3>
+        <p>${{ "%.2f"|format(summary.expenses) }}</p>
+    </div>
+    <div class="card">
+        <h3>Savings + Investments</h3>
+        <p>${{ "%.2f"|format(summary.saved_invested) }}</p>
+    </div>
+    <div class="card">
+        <h3>Remaining</h3>
+        <p>${{ "%.2f"|format(summary.remaining) }}</p>
+    </div>
+    <div class="card">
+        <h3>Savings Rate</h3>
+        <p>{{ "%.1f"|format(summary.savings_rate) }}%</p>
+    </div>
+</section>
+
+
+<section class="grid-two">
+    <div class="panel">
+        <h3>Spending by Category</h3>
+        {% if summary.spending_by_category %}
+            <div class="bar-chart">
+                {% for row in summary.spending_by_category %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ row.category_name }}</span>
+                        <strong>${{ "%.2f"|format(row.total) }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ row.bar_width }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No expense transactions yet for this month.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <h3>Expense Budget Usage</h3>
+        {% if summary.budget_usage %}
+            <div class="bar-chart">
+                {% for row in summary.budget_usage %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ row.category_name }}</span>
+                        <strong>{{ "%.0f"|format(row.percent_used) }}%</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill {% if row.percent_used > 100 %}over-budget{% endif %}" style="width: {{ row.bar_width }}%;"></div>
+                    </div>
+                    <div class="bar-subtext">
+                        ${{ "%.2f"|format(row.actual) }} of ${{ "%.2f"|format(row.monthly_budget) }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No expense budgets yet. Add expense categories on the Budget Setup page.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Recent Transactions</h3>
+    {% if summary.recent_transactions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in summary.recent_transactions %}
+                <tr>
+                    <td>{{ transaction.transaction_date }}</td>
+                    <td>{{ transaction.description }}</td>
+                    <td>{{ transaction.category_name or "Uncategorized" }}</td>
+                    <td>{{ transaction.type }}</td>
+                    <td>${{ "%.2f"|format(transaction.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No transactions yet. Add your first transaction to start tracking your budget.</p>
+    {% endif %}
+</section>
+{% endblock %}

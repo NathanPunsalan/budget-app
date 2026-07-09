@@ -1,0 +1,11 @@
+<form method="GET" class="month-selector">
+    <label for="month-select">View Month</label>
+    <select id="month-select" name="month" onchange="this.form.submit()">
+        {% for available_month in available_months %}
+        <option value="{{ available_month }}" {% if available_month == month %}selected{% endif %}>
+            {{ available_month | month_format }}
+        </option>
+        {% endfor %}
+    </select>
+    <noscript><button type="submit">Go</button></noscript>
+</form>

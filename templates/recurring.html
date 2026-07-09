@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <h2>Recurring Transactions</h2>
+    <p>Create recurring paychecks, bills, savings transfers, and investment transfers. Generate them into {{ month | month_format }} when you are ready.</p>
+    {% include "month_selector.html" %}
+</section>
+
+<section class="panel">
+    <h3>Generate for {{ month | month_format }}</h3>
+    <p class="helper-text">This adds each recurring item to the selected month. If an item was already generated for that month, it will not be duplicated.</p>
+    <form method="POST" action="{{ url_for('generate_recurring') }}" class="compact-form">
+        <input type="hidden" name="month" value="{{ month }}">
+        <button type="submit">Generate Recurring Transactions</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Add Recurring Transaction</h3>
+    <form method="POST" class="transaction-form">
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" placeholder="Paycheck, rent, car payment, Roth IRA" required>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id">
+            <option value="">Uncategorized</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }} — {{ category.type }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="type">Type</label>
+        <select id="type" name="type" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="savings">Savings</option>
+            <option value="investment">Investment</option>
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" step="0.01" id="amount" name="amount" placeholder="100.00" required>
+
+        <label for="day_of_month">Day of Month</label>
+        <input type="number" min="1" max="31" id="day_of_month" name="day_of_month" value="1" required>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+
+        <button type="submit">Add Recurring Transaction</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Recurring Transaction List</h3>
+    {% if recurring_transactions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in recurring_transactions %}
+            <tr>
+                <td>{{ item.day_of_month }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.category_name or "Uncategorized" }}</td>
+                <td>{{ item.type }}</td>
+                <td>${{ "%.2f"|format(item.amount) }}</td>
+                <td>{{ item.notes }}</td>
+                <td class="actions-cell">
+                    <form method="POST" action="{{ url_for('delete_recurring', recurring_id=item.id, month=month) }}" class="inline-form" onsubmit="return confirm('Delete this recurring transaction? Existing generated transactions will stay in your history.');">
+                        <button type="submit" class="danger-button">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No recurring transactions yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

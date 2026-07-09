@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <h2>Transactions</h2>
+    <p>Add expenses, income, savings transfers, and investment transfers for {{ month | month_format }}.</p>
+    {% include "month_selector.html" %}
+</section>
+
+<section class="panel">
+    <h3>Add Transaction</h3>
+    <form method="POST" class="transaction-form">
+        <label for="transaction_date">Date</label>
+        <input type="date" id="transaction_date" name="transaction_date" value="{{ today }}" required>
+
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" placeholder="Paycheck, groceries, Roth IRA" required>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id">
+            <option value="">Uncategorized</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }} — {{ category.type }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="type">Type</label>
+        <select id="type" name="type" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="savings">Savings</option>
+            <option value="investment">Investment</option>
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" step="0.01" id="amount" name="amount" placeholder="100.00" required>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+
+        <button type="submit">Add Transaction</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Transaction History</h3>
+    {% if transactions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+            <tr>
+                <td>{{ transaction.transaction_date }}</td>
+                <td>{{ transaction.description }}</td>
+                <td>{{ transaction.category_name or "Uncategorized" }}</td>
+                <td>{{ transaction.type }}</td>
+                <td>${{ "%.2f"|format(transaction.amount) }}</td>
+                <td>{{ transaction.notes }}</td>
+                <td class="actions-cell">
+                    <a class="button-link" href="{{ url_for('edit_transaction', transaction_id=transaction.id) }}">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_transaction', transaction_id=transaction.id) }}" class="inline-form" onsubmit="return confirm('Delete this transaction?');">
+                        <button type="submit" class="danger-button">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No transactions yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

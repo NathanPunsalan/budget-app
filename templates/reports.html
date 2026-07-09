@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <h2>Reports</h2>
+    <p>Budget vs actual report for {{ month | month_format }}.</p>
+    {% include "month_selector.html" %}
+</section>
+
+<section class="panel">
+    <h3>Monthly Summary</h3>
+    <div class="summary-line">Income used for budget: ${{ "%.2f"|format(summary.actual_income if summary.actual_income > 0 else summary.expected_income) }}</div>
+    <div class="summary-line">Expenses: ${{ "%.2f"|format(summary.expenses) }}</div>
+    <div class="summary-line">Savings + Investments: ${{ "%.2f"|format(summary.saved_invested) }}</div>
+    <div class="summary-line">Savings Rate: {{ "%.1f"|format(summary.savings_rate) }}%</div>
+</section>
+
+<section class="panel">
+    <h3>Category Progress</h3>
+    <p class="helper-text">Progress bars compare actual activity against each monthly budget.</p>
+
+    {% if budget_vs_actual %}
+    <div class="progress-list">
+        {% for row in budget_vs_actual %}
+            {% set budget = row.monthly_budget or 0 %}
+            {% set actual = row.actual or 0 %}
+            {% set percent = (actual / budget * 100) if budget > 0 else 0 %}
+            {% set width = 100 if percent > 100 else percent %}
+            {% set is_over = row.type == 'expense' and actual > budget and budget > 0 %}
+            {% set is_complete = row.type in ['savings', 'investment'] and actual >= budget and budget > 0 %}
+
+            <div class="progress-item">
+                <div class="progress-header">
+                    <div>
+                        <strong>{{ row.name }}</strong>
+                        <span class="pill">{{ row.type }}</span>
+                    </div>
+                    <div class="progress-amounts">
+                        ${{ "%.2f"|format(actual) }} / ${{ "%.2f"|format(budget) }}
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill {% if is_over %}over-budget{% elif is_complete %}goal-met{% endif %}" style="width: {{ width }}%;"></div>
+                </div>
+
+                <div class="progress-footer">
+                    <span>{{ "%.1f"|format(percent) }}% used</span>
+                    {% if is_over %}
+                        <span class="status over">Over by ${{ "%.2f"|format(actual - budget) }}</span>
+                    {% elif row.type == 'expense' %}
+                        <span class="status good">${{ "%.2f"|format(budget - actual) }} remaining</span>
+                    {% elif is_complete %}
+                        <span class="status good">Goal met</span>
+                    {% else %}
+                        <span class="status neutral">${{ "%.2f"|format(budget - actual) }} left to goal</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No budget categories yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h3>Budget vs Actual</h3>
+    {% if budget_vs_actual %}
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Budget</th>
+                <th>Actual</th>
+                <th>Difference</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in budget_vs_actual %}
+            <tr class="{% if row.type == 'expense' and row.difference < 0 %}over-budget-row{% endif %}">
+                <td>{{ row.name }}</td>
+                <td>{{ row.type }}</td>
+                <td>${{ "%.2f"|format(row.monthly_budget) }}</td>
+                <td>${{ "%.2f"|format(row.actual) }}</td>
+                <td>${{ "%.2f"|format(row.difference) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No budget categories yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <h2>Edit Transaction</h2>
+    <p>Update the transaction details below.</p>
+</section>
+
+<section class="panel">
+    <form method="POST" class="transaction-form">
+        <label for="transaction_date">Date</label>
+        <input type="date" id="transaction_date" name="transaction_date" value="{{ transaction.transaction_date }}" required>
+
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" value="{{ transaction.description }}" required>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id">
+            <option value="">Uncategorized</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {% if transaction.category_id == category.id %}selected{% endif %}>
+                {{ category.name }} — {{ category.type }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="type">Type</label>
+        <select id="type" name="type" required>
+            <option value="expense" {% if transaction.type == "expense" %}selected{% endif %}>Expense</option>
+            <option value="income" {% if transaction.type == "income" %}selected{% endif %}>Income</option>
+            <option value="savings" {% if transaction.type == "savings" %}selected{% endif %}>Savings</option>
+            <option value="investment" {% if transaction.type == "investment" %}selected{% endif %}>Investment</option>
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" step="0.01" id="amount" name="amount" value="{{ transaction.amount }}" required>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3">{{ transaction.notes }}</textarea>
+
+        <button type="submit">Save Changes</button>
+        <a class="button-link secondary-link" href="{{ url_for('transactions', month=month) }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}
