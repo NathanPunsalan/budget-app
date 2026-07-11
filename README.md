@@ -1,4 +1,4 @@
-# Budget App V2 Refactor
+# Budget App V2
 
 This version keeps the V1 features but begins organizing the project like a real application.
 
