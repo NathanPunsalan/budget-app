@@ -364,6 +364,13 @@ def reports():
         available_months=get_available_months(month),
     )
 
+@app.route("/financial-profile")
+def financial_profile():
+    return render_template(
+        "financial_profile.html",
+        selected_month=current_month()
+    )
+
 
 if __name__ == "__main__":
     init_db()

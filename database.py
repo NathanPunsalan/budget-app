@@ -67,6 +67,20 @@ def init_db():
         """
     )
 
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS financial_profile (
+            id INTEGER PRIMARY KEY,
+            employment_status TEXT,
+            income_type TEXT,
+            pay_frequency TEXT,
+            profile_completed INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
     transaction_columns = [row[1] for row in conn.execute("PRAGMA table_info(transactions)").fetchall()]
     if "generated_from_recurring_id" not in transaction_columns:
         conn.execute("ALTER TABLE transactions ADD COLUMN generated_from_recurring_id INTEGER")
