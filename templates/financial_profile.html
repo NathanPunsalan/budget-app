@@ -1,93 +1,219 @@
 {% extends "base.html" %}
 
+{% block title %}Financial Profile{% endblock %}
+
 {% block content %}
 <section class="page-header">
-    <h2>Financial Profile</h2>
-    <p>
-        Complete your financial profile to unlock personalized recommendations
-        and your Financial Health Score.
-    </p>
+    <div>
+        <h1>Financial Profile</h1>
+        <p>
+            Tell us about your employment and income so your budget recommendations
+            can better match your financial situation.
+        </p>
+    </div>
 </section>
 
-<section class="card">
-    <div class="profile-progress">
-        <div class="progress-header">
-            <span>Section 1 of 5</span>
-            <span>20% Complete</span>
-        </div>
-
-        <div class="progress-track">
-            <div class="progress-fill" style="width: 20%;"></div>
-        </div>
+<div class="profile-progress">
+    <div class="progress-header">
+        <span>Profile progress</span>
+        <span>Step 1 of 4</span>
     </div>
 
-    <h3>Employment &amp; Income</h3>
+    <div class="progress-track">
+        <div class="progress-fill" style="width: 25%;"></div>
+    </div>
+</div>
+
+<section class="card profile-card">
+    <h2>Employment &amp; Income</h2>
+
+    <p class="section-description">
+        These details will help personalize your financial plan.
+    </p>
 
     {% if error %}
         <p class="error-message">{{ error }}</p>
     {% endif %}
 
-    <form method="POST" action="{{ url_for('financial_profile')}}">
+    <form
+        method="POST"
+        action="{{ url_for('financial_profile') }}"
+        class="profile-form"
+    >
         <div class="form-group">
-            <label for="employment_status">
-                What best describes your employment?
-            </label>
+            <label for="employment_status">Employment status</label>
 
             <select
                 id="employment_status"
                 name="employment_status"
                 required
             >
-                <option value="">Select an option</option>
-                <option value="full_time">Full-time employed</option>
-                <option value="part_time">Part-time employed</option>
-                <option value="student">Student</option>
-                <option value="student_employed">Student and employed</option>
-                <option value="self_employed">Self-employed</option>
-                <option value="unemployed">Unemployed</option>
-                <option value="retired">Retired</option>
+                <option value="">Select employment status</option>
+
+                <option
+                    value="full_time"
+                    {% if profile and profile["employment_status"] == "full_time" %}
+                        selected
+                    {% endif %}
+                >
+                    Employed full-time
+                </option>
+
+                <option
+                    value="part_time"
+                    {% if profile and profile["employment_status"] == "part_time" %}
+                        selected
+                    {% endif %}
+                >
+                    Employed part-time
+                </option>
+
+                <option
+                    value="student"
+                    {% if profile and profile["employment_status"] == "student" %}
+                        selected
+                    {% endif %}
+                >
+                    Student
+                </option>
+
+                <option
+                    value="student_employed"
+                    {% if profile and profile["employment_status"] == "student_employed" %}
+                        selected
+                    {% endif %}
+                >
+                    Student and employed
+                </option>
+
+                <option
+                    value="self_employed"
+                    {% if profile and profile["employment_status"] == "self_employed" %}
+                        selected
+                    {% endif %}
+                >
+                    Self-employed
+                </option>
+
+                <option
+                    value="unemployed"
+                    {% if profile and profile["employment_status"] == "unemployed" %}
+                        selected
+                    {% endif %}
+                >
+                    Unemployed
+                </option>
+
+                <option
+                    value="retired"
+                    {% if profile and profile["employment_status"] == "retired" %}
+                        selected
+                    {% endif %}
+                >
+                    Retired
+                </option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="income_type">
-                How would you describe your income?
-            </label>
+            <label for="income_type">Income type</label>
 
             <select
                 id="income_type"
                 name="income_type"
                 required
             >
-                <option value="">Select an option</option>
-                <option value="fixed">Mostly the same every paycheck</option>
-                <option value="variable">Changes from paycheck to paycheck</option>
-                <option value="mixed">A combination of both</option>
+                <option value="">Select income type</option>
+
+                <option
+                    value="fixed"
+                    {% if profile and profile["income_type"] == "fixed" %}
+                        selected
+                    {% endif %}
+                >
+                    Fixed income
+                </option>
+
+                <option
+                    value="variable"
+                    {% if profile and profile["income_type"] == "variable" %}
+                        selected
+                    {% endif %}
+                >
+                    Variable income
+                </option>
+
+                <option
+                    value="mixed"
+                    {% if profile and profile["income_type"] == "mixed" %}
+                        selected
+                    {% endif %}
+                >
+                    Mixed income
+                </option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="pay_frequency">
-                How often are you paid?
-            </label>
+            <label for="pay_frequency">Pay frequency</label>
 
             <select
                 id="pay_frequency"
                 name="pay_frequency"
                 required
             >
-                <option value="">Select an option</option>
-                <option value="weekly">Weekly</option>
-                <option value="biweekly">Every 2 weeks</option>
-                <option value="twice_monthly">Twice a month</option>
-                <option value="monthly">Monthly</option>
-                <option value="other">Other</option>
+                <option value="">Select pay frequency</option>
+
+                <option
+                    value="weekly"
+                    {% if profile and profile["pay_frequency"] == "weekly" %}
+                        selected
+                    {% endif %}
+                >
+                    Weekly
+                </option>
+
+                <option
+                    value="biweekly"
+                    {% if profile and profile["pay_frequency"] == "biweekly" %}
+                        selected
+                    {% endif %}
+                >
+                    Every two weeks
+                </option>
+
+                <option
+                    value="twice_monthly"
+                    {% if profile and profile["pay_frequency"] == "twice_monthly" %}
+                        selected
+                    {% endif %}
+                >
+                    Twice per month
+                </option>
+
+                <option
+                    value="monthly"
+                    {% if profile and profile["pay_frequency"] == "monthly" %}
+                        selected
+                    {% endif %}
+                >
+                    Monthly
+                </option>
+
+                <option
+                    value="other"
+                    {% if profile and profile["pay_frequency"] == "other" %}
+                        selected
+                    {% endif %}
+                >
+                    Other
+                </option>
             </select>
         </div>
 
         <div class="form-actions">
             <button type="submit" class="primary-button">
-                Continue
+                Save &amp; Continue
             </button>
         </div>
     </form>

@@ -3,7 +3,13 @@ import calendar
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from database import get_db_connection, init_db
+from database import (
+    get_db_connection,
+    get_financial_profile,
+    init_db,
+    save_financial_profile,
+)
+
 from finance_engine import FinanceEngine
 from helpers import current_month, format_month, get_available_months
 
@@ -405,11 +411,20 @@ def financial_profile():
                 error="Please select a valid option for every quesetion."
             )
 
-        print(employment_status)
-        print(income_type)
-        print(pay_frequency)
+        save_financial_profile(
+            employment_status,
+            income_type,
+            pay_frequency,
+        )
     
-    return render_template("financial_profile.html")
+        return redirect(url_for("financial_profile"))
+    
+    profile = get_financial_profile()
+
+    return render_template(
+        "financial_profile.html",
+        profile = profile,
+        )
 
 if __name__ == "__main__":
     init_db()

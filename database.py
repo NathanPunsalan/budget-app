@@ -87,3 +87,59 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+def save_financial_profile(
+        employment_status,
+        income_type,
+        pay_frequency
+):
+    """Create or update the user's financial profile."""
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """
+        INSERT INTO financial_profile (
+            id,
+            employment_status,
+            income_type,
+            pay_frequency,
+            updated_at
+            )
+        VALUES (1, ?, ?, ?, CURRENT_TIMESTAMP)
+
+        ON CONFLICT(id) DO UPDATE SET
+            employment_status = excluded.employment_status,
+            income_type = excluded.income_type,
+            pay_frequency = excluded.pay_frequency,
+            updated_at = CURRENT_TIMESTAMP
+        """,
+        (
+            employment_status,
+            income_type,
+            pay_frequency,
+        )
+    )
+
+    conn.commit()
+    conn.close()
+
+def get_financial_profile():
+    """Return the user's saved financial profile"""
+
+    conn = get_db_connection()
+
+    profile = conn.execute(
+        """
+        SELECT
+            employment_status,
+            income_type,
+            pay_frequency
+        FROM financial_profile
+        WHERE id = 1
+        """
+    ).fetchone()
+
+    conn.close()
+
+    return profile
