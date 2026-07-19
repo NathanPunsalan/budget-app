@@ -10,8 +10,86 @@
 </section>
 
 <section class="card">
-    <h3>Employment & Income</h3>
+    <div class="profile-progress">
+        <div class="progress-header">
+            <span>Section 1 of 5</span>
+            <span>20% Complete</span>
+        </div>
 
-    <p>The profile form will be added here next.</p>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: 20%;"></div>
+        </div>
+    </div>
+
+    <h3>Employment &amp; Income</h3>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('financial_profile')}}">
+        <div class="form-group">
+            <label for="employment_status">
+                What best describes your employment?
+            </label>
+
+            <select
+                id="employment_status"
+                name="employment_status"
+                required
+            >
+                <option value="">Select an option</option>
+                <option value="full_time">Full-time employed</option>
+                <option value="part_time">Part-time employed</option>
+                <option value="student">Student</option>
+                <option value="student_employed">Student and employed</option>
+                <option value="self_employed">Self-employed</option>
+                <option value="unemployed">Unemployed</option>
+                <option value="retired">Retired</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="income_type">
+                How would you describe your income?
+            </label>
+
+            <select
+                id="income_type"
+                name="income_type"
+                required
+            >
+                <option value="">Select an option</option>
+                <option value="fixed">Mostly the same every paycheck</option>
+                <option value="variable">Changes from paycheck to paycheck</option>
+                <option value="mixed">A combination of both</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="pay_frequency">
+                How often are you paid?
+            </label>
+
+            <select
+                id="pay_frequency"
+                name="pay_frequency"
+                required
+            >
+                <option value="">Select an option</option>
+                <option value="weekly">Weekly</option>
+                <option value="biweekly">Every 2 weeks</option>
+                <option value="twice_monthly">Twice a month</option>
+                <option value="monthly">Monthly</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="primary-button">
+                Continue
+            </button>
+        </div>
+    </form>
 </section>
 {% endblock %}

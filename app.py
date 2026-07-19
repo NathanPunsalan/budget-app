@@ -364,14 +364,54 @@ def reports():
         available_months=get_available_months(month),
     )
 
-@app.route("/financial-profile")
+@app.route("/financial-profile", methods=["GET", "POST"])
 def financial_profile():
-    return render_template(
-        "financial_profile.html",
-        selected_month=current_month()
-    )
+    if request.method == "POST":
+        employment_status = request.form.get("employment_status", "").strip()
+        income_type = request.form.get("income_type", "").strip()
+        pay_frequency = request.form.get("pay_frequency", "").strip()
 
+        valid_employment_statuses = {
+            "full_time",
+            "part_time",
+            "student",
+            "student_employed",
+            "self_employed",
+            "unemployed",
+            "retired",
+        }
+
+        valid_income_types = {
+            "fixed",
+            "variable",
+            "mixed",
+        }
+
+        valid_pay_frequencies = {
+            "weekly",
+            "biweekly",
+            "twice_monthly",
+            "monthly",
+            "other"
+        }
+
+        if (
+            employment_status not in valid_employment_statuses
+            or income_type not in valid_income_types
+            or pay_frequency not in valid_pay_frequencies
+        ):
+            return render_template(
+                "financial_profile.html",
+                error="Please select a valid option for every quesetion."
+            )
+
+        print(employment_status)
+        print(income_type)
+        print(pay_frequency)
+    
+    return render_template("financial_profile.html")
 
 if __name__ == "__main__":
     init_db()
+
     app.run(debug=True)
