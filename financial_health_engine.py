@@ -66,7 +66,73 @@ class FinancialHealthEngine:
         }
 
     def calculate_cash_flow_score(self, financial_data):
-        pass
+        actual_income = financial_data.get("actual_income")
+        actual_expense = financial_data.get("actual_expense")
+
+        if actual_income is None or actual_expense is None:
+            return {
+                "score": 0,
+                "max_score": self.CASH_FLOW_MAX_SCORE,
+                "status": "unavailable",
+                "message": "Income and expense data are required.",
+                "net_cash_flow": None,
+                "cash_flow_margin": None
+            }
+
+        if actual_income <= 0:
+            return {
+                "score": 0,
+                "max_score": self.CASH_FLOW_MAX_SCORE,
+                "status": "unavailable",
+                "message": "Positive income is required to calculate cash flow.",
+                "net_cash_flow": actual_income - actual_expense,
+                "cash_flow_margin": None
+            }
+
+        net_cash_flow = actual_income - actual_expense
+        cash_flow_margin = net_cash_flow / actual_income
+
+        if cash_flow_margin >= 0.20:
+            score = 40
+            message = "Excellent cash flow with at least 20% of income remaining."
+
+        elif cash_flow_margin >= 0.15:
+            score = 36
+            message = "Strong cash flow with at least 15% of income remaining."
+
+        elif cash_flow_margin >= 0.10:
+            score = 32
+            message = "Healthy cash flow with at least 10% of income remaining."
+
+        elif cash_flow_margin >= 0.05:
+            score = 26
+            message = "Positive cash flow, but there is limited financial margin."
+
+        elif cash_flow_margin >= 0:
+            score = 18
+            message = "Income currently covers expenses with little money remaining."
+
+        elif cash_flow_margin >= -0.05:
+            score = 12
+            message = "Expenses are slightly higher than income."
+
+        elif cash_flow_margin >= -0.10:
+            score = 8
+            message = "Expenses are moderately higher than income."
+
+        else:
+            score = 0
+            message = "Expenses significantly exceed income."
+
+        return {
+            "score" : score,
+            "max_score": self.CASH_FLOW_MAX_SCORE,
+            "status": "available",
+            "message": message,
+            "net_cash_flow": round(net_cash_flow, 2),
+            "cash_flow_margin": round(cash_flow_margin, 4)
+        }
+        
 
     def calculate_budget_discipline_score(self, financial_data):
         pass
