@@ -34,6 +34,60 @@
     </div>
 </section>
 
+<section class="panel">
+    <h3>Financial Health</h3>
+
+    {% if assessment %}
+        <p>Score: {{ assessment.overall_score }}</p>
+        <p>Label: {{ assessment.label }}</p>
+
+        <p>
+            Categories Available:
+            {{ assessment.available_categories }}
+            of
+            {{ assessment.total_categories }}
+        </p>
+
+        {% if assessment.is_provisional %}
+            <p><strong>Status:</strong> Provisional Assessment</p>
+        
+        {% else %}
+            <p><strong>Status:</strong> Complete Assessment</p>
+        
+        {% endif %}
+
+        {% if assessment.missing_categories %}
+            <p>
+                Missing:
+                {{ assessment.missing_categories | join(", ")}}
+            </p>
+        {% endif %}
+
+        <h4>Category Results</h4>
+
+        {% for category_name, category in assessment.categories.items() %}
+            <div>
+                <h5>{{ category_name | replace("_", " ") | title }}</h5>
+
+                <p>Status: {{ category.status }}</p>
+
+                <p>
+                    Score: 
+                    {{ category.score }}
+                    /
+                    {{ category.max_score }}
+                </p>
+
+                <p>{{ cateogry.message }}</p>
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <p>Your Financial Health assessment is not available yet.</p>
+    {% endif %}
+
+</section>
 
 <section class="grid-two">
     <div class="panel">
