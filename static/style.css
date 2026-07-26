@@ -393,3 +393,44 @@ th {
     border-radius: 8px;
     margin-bottom: 1rem;
 }
+
+/* Financial Health */
+
+.financial-health-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.financial-health-score {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.score-number {
+    font-size: 3rem;
+    font-weight: bold;
+    line-height: 1;
+    color: #2563eb;
+}
+
+.score-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.financial-health-details {
+    display: grid;
+    gap: 8px;
+    text-align: right;
+}
+
+.financial-health-details p {
+    margin: 0;
+    color: #4b5563;
+}

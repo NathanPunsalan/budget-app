@@ -38,23 +38,32 @@
     <h3>Financial Health</h3>
 
     {% if assessment %}
-        <p>Score: {{ assessment.overall_score }}</p>
-        <p>Label: {{ assessment.label }}</p>
+        <div class="financial-health-summary">
+            <div class="financial-health-score">
+                <span class="score-number">
+                    {{ assessment.overall_score }}
+                </span>
 
-        <p>
-            Categories Available:
-            {{ assessment.available_categories }}
-            of
-            {{ assessment.total_categories }}
-        </p>
+                <span class="score-label">
+                    {{ assessment.label }}
+                </span>
+            </div>
 
-        {% if assessment.is_provisional %}
-            <p><strong>Status:</strong> Provisional Assessment</p>
-        
-        {% else %}
-            <p><strong>Status:</strong> Complete Assessment</p>
-        
-        {% endif %}
+            <div class="financial-health-details">
+                <p>
+                    <strong>Categories Available:</strong>
+                    {{ assessment.available_categories }}
+                    of
+                    {{ assessment.total_categories }}
+                </p>
+
+                {% if assessment.is_provisional %}
+                    <p><strong>Status:</strong> Provisional Assessment</p>
+                {% else %}
+                    <p><strong>Status:</strong> Complete Assessment</p>
+                {% endif %}
+            </div>
+        </div>
 
         {% if assessment.missing_categories %}
             <p>
@@ -78,7 +87,7 @@
                     {{ category.max_score }}
                 </p>
 
-                <p>{{ cateogry.message }}</p>
+                <p>{{ category.message }}</p>
 
             </div>
         {% endfor %}
