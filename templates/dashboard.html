@@ -66,19 +66,27 @@
         </div>
 
         {% if assessment.missing_categories %}
-            <p>
-                Missing:
+            <div class="financial-health-warning">
+                <strong>Assessment In Progress</strong>
+                Missing categories:
                 {{ assessment.missing_categories | join(", ")}}
-            </p>
+            </div>
         {% endif %}
 
-        <h4>Category Results</h4>
+        <h4 class="financial-health-section-title">
+            Category Results
+        </h4>
 
         {% for category_name, category in assessment.categories.items() %}
-            <div>
+            <div class="financial-category-cards status-boarder-{{ category.status|lower }}">
                 <h5>{{ category_name | replace("_", " ") | title }}</h5>
 
-                <p>Status: {{ category.status }}</p>
+                <p>
+                    Status:
+                    <span class="status-badge status-{{ category.status|lower }}">
+                        {{ category.status }}
+                    </span>
+                </p>
 
                 <p>
                     Score: 
