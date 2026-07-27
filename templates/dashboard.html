@@ -78,7 +78,7 @@
         </h4>
 
         {% for category_name, category in assessment.categories.items() %}
-            <div class="financial-category-cards status-boarder-{{ category.status|lower }}">
+            <div class="financial-category-cards status-border-{{ category.status|lower }}">
                 <h5>{{ category_name | replace("_", " ") | title }}</h5>
 
                 <p>
@@ -109,19 +109,10 @@
 <section class="grid-two">
     <div class="panel">
         <h3>Spending by Category</h3>
+        
         {% if summary.spending_by_category %}
-            <div class="bar-chart">
-                {% for row in summary.spending_by_category %}
-                <div class="bar-row">
-                    <div class="bar-label">
-                        <span>{{ row.category_name }}</span>
-                        <strong>${{ "%.2f"|format(row.total) }}</strong>
-                    </div>
-                    <div class="bar-track">
-                        <div class="bar-fill" style="width: {{ row.bar_width }}%;"></div>
-                    </div>
-                </div>
-                {% endfor %}
+            <div class="chart-container">
+                <canvas id="spendingChart"></canvas>
             </div>
         {% else %}
             <p>No expense transactions yet for this month.</p>
@@ -182,4 +173,40 @@
         <p>No transactions yet. Add your first transaction to start tracking your budget.</p>
     {% endif %}
 </section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if summary.spending_by_category %}
+<script>
+
+const spendingLabels = {{ summary.spending_by_category
+    | map(attribute='category_name')
+    | list
+    | tojson }};
+
+const spendingValues = {{ summary.spending_by_category
+    | map(attribute='total')
+    | list
+    | tojson }};
+
+const spendingCanvas = document.getElementById("spendingChart");
+
+new Chart(spendingCanvas, {
+    type: "doughnut",
+    data: {
+        labels: spendingLabels,
+        datasets: [{
+            label: "Spending",
+            data: spendingValues
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+</script>
+{% endif %}
+
 {% endblock %}
