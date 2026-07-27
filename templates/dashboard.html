@@ -34,6 +34,77 @@
     </div>
 </section>
 
+<section class="panel">
+    <h3>Financial Health</h3>
+
+    {% if assessment %}
+        <div class="financial-health-summary">
+            <div class="financial-health-score">
+                <span class="score-number">
+                    {{ assessment.overall_score }}
+                </span>
+
+                <span class="score-label">
+                    {{ assessment.label }}
+                </span>
+            </div>
+
+            <div class="financial-health-details">
+                <p>
+                    <strong>Categories Available:</strong>
+                    {{ assessment.available_categories }}
+                    of
+                    {{ assessment.total_categories }}
+                </p>
+
+                {% if assessment.is_provisional %}
+                    <p><strong>Status:</strong> Provisional Assessment</p>
+                {% else %}
+                    <p><strong>Status:</strong> Complete Assessment</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if assessment.missing_categories %}
+            <div class="financial-health-warning">
+                <strong>Assessment In Progress</strong>
+                Missing categories:
+                {{ assessment.missing_categories | join(", ")}}
+            </div>
+        {% endif %}
+
+        <h4 class="financial-health-section-title">
+            Category Results
+        </h4>
+
+        {% for category_name, category in assessment.categories.items() %}
+            <div class="financial-category-cards status-boarder-{{ category.status|lower }}">
+                <h5>{{ category_name | replace("_", " ") | title }}</h5>
+
+                <p>
+                    Status:
+                    <span class="status-badge status-{{ category.status|lower }}">
+                        {{ category.status }}
+                    </span>
+                </p>
+
+                <p>
+                    Score: 
+                    {{ category.score }}
+                    /
+                    {{ category.max_score }}
+                </p>
+
+                <p>{{ category.message }}</p>
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <p>Your Financial Health assessment is not available yet.</p>
+    {% endif %}
+
+</section>
 
 <section class="grid-two">
     <div class="panel">
