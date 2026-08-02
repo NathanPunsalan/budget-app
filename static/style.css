@@ -385,6 +385,13 @@ th {
     justify-content: flex-end;
 }
 
+.form-help {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
 .primary-button {
     padding: 0.75rem 1.5rem;
     border: none;

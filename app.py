@@ -445,10 +445,9 @@ def financial_profile_step2():
             ""
         ).strip()
 
-        has_emergency_fund = request.form.get(
-            "has_emergency_fund",
-            ""
-        ).strip()
+        has_emergency_fund = (
+            request.form.get("has_emergency_fund")  == "yes"
+        )
 
         emergency_fund_balance = request.form.get(
             "emergency_fund_balance",
@@ -487,13 +486,6 @@ def financial_profile_step2():
                 error="Please select a valid financial goal."
             )
 
-        if has_emergency_fund not in {"yes", "no"}:
-            return render_template(
-                "financial_profile_step2.html",
-                profile=get_financial_profile(),
-                error="Please indicate whether you have an emergency fund."
-            )
-
         try:
             expected_monthly_income = float(expected_monthly_income)
 
@@ -507,7 +499,7 @@ def financial_profile_step2():
                 error="Expected monthly income must be a valid non-negative amount."
             )
 
-        if has_emergency_fund == "yes":
+        if has_emergency_fund:
             try:
                 emergency_fund_balance = float(emergency_fund_balance)
 
@@ -527,7 +519,7 @@ def financial_profile_step2():
             expected_monthly_income,
             housing_type,
             primary_financial_goal,
-            1 if has_emergency_fund == "yes" else 0,
+            int(has_emergency_fund),
             emergency_fund_balance,
         )
 

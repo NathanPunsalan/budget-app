@@ -42,7 +42,7 @@
     >
         <div class="form-group">
             <label for="expected_monthly_income">
-                Expected monthly income
+                Expected Monthly Income
             </label>
 
             <input
@@ -51,13 +51,18 @@
                 name="expected_monthly_income"
                 min="0"
                 step="0.01"
+                placeholder="0.00"
                 value="{% if profile and profile['expected_monthly_income'] is not none %}{{ profile['expected_monthly_income'] }}{% endif %}"
                 required
             >
+
+            <p class="form-help">
+                Enter your average monthly take-home income.
+            </p>
         </div>
 
         <div class="form-group">
-            <label for="housing_type">Housing type</label>
+            <label for="housing_type">Housing Type</label>
 
             <select
                 id="housing_type"
@@ -115,7 +120,7 @@
 
         <div class="form-group">
             <label for="primary_financial_goal">
-                Primary financial goal
+                Primary Financial Goal
             </label>
 
             <select
@@ -191,40 +196,27 @@
         </div>
 
         <div class="form-group">
-            <label for="has_emergency_fund">
-                Do you currently have an emergency fund?
-            </label>
-
-            <select
-                id="has_emergency_fund"
-                name="has_emergency_fund"
-                required
-            >
-                <option value="">Select an option</option>
-
-                <option
+            <label class="checkbox-label" for="has_emergency_fund">
+                <input
+                    type="checkbox"
+                    id="has_emergency_fund"
+                    name="has_emergency_fund"
                     value="yes"
                     {% if profile and profile["has_emergency_fund"] == 1 %}
-                        selected
+                        checked
                     {% endif %}
                 >
-                    Yes
-                </option>
 
-                <option
-                    value="no"
-                    {% if profile and profile["has_emergency_fund"] == 0 %}
-                        selected
-                    {% endif %}
-                >
-                    No
-                </option>
-            </select>
+                I have an emergency fund
+            </label>
         </div>
 
-        <div class="form-group">
+        <div 
+            class="form-group"
+            id="emergencyFundBalanceGroup"
+        >
             <label for="emergency_fund_balance">
-                Emergency fund balance
+                Emergency Fund Balance
             </label>
 
             <input
@@ -233,8 +225,13 @@
                 name="emergency_fund_balance"
                 min="0"
                 step="0.01"
+                placeholder="0.00"
                 value="{% if profile and profile['emergency_fund_balance'] is not none %}{{ profile['emergency_fund_balance'] }}{% endif %}"
             >
+
+            <p class="form-help">
+                Include cash savings reserved for unexpected expenses.
+            </p>
         </div>
 
         <div class="form-actions">
@@ -251,4 +248,27 @@
         </div>
     </form>
 </section>
+
+<script>
+    const emergencyFundCheckbox =
+        document.getElementById("has_emergency_fund");
+
+    const emergencyFundBalanceGroup =
+        document.getElementById("emergencyFundBalanceGroup");
+
+    function updateEmergencyFundVisibility() {
+        if (emergencyFundCheckbox.checked) {
+            emergencyFundBalanceGroup.style.display = "flex";
+        } else {
+            emergencyFundBalanceGroup.style.display = "none";
+        }
+    }
+
+    emergencyFundCheckbox.addEventListener(
+        "change",
+        updateEmergencyFundVisibility
+    );
+
+    updateEmergencyFundVisibility();
+</script>
 {% endblock %}
