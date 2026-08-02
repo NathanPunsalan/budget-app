@@ -537,51 +537,8 @@ def financial_profile_step2():
 
     return render_template(
         "financial_profile_step2.html",
-        profile = profile,
+        profile=profile,
     )
-
-def save_financial_profile_step2(
-    expected_monthly_income,
-    housing_type,
-    primary_financial_goal,
-    has_emergency_fund,
-    emergency_fund_balance,
-):
-    """Save the user's Step 2 financial profile information."""
-
-    conn = get_db_connection()
-
-    conn.execute(
-        """
-        INSERT INTO financial_profile (
-            id,
-            expected_monthly_income,
-            housing_type,
-            primary_financial_goal,
-            has_emergency_fund,
-            emergency_fund_balance,
-            updated_at
-        )
-        VALUES (1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-
-        ON CONFLICT(id) DO UPDATE SET
-            expected_monthly_income = excluded.expected_monthly_income,
-            housing_type = excluded.housing_type,
-            primary_financial_goal = excluded.has_emergency_fund,
-            emergency_fund_balance = excluded.emergency_fund_balance,
-            updated_at = CURRENT_TIMESTAMP
-        """,
-        (
-            expected_monthly_income,
-            housing_type,
-            primary_financial_goal,
-            has_emergency_fund,
-            emergency_fund_balance,
-        ),
-    )
-
-    conn.commit()
-    conn.close()
 
 if __name__ == "__main__":
     init_db()
