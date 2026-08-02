@@ -143,6 +143,54 @@ def init_db():
             """
         )
 
+    if "budgeting_experience" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN budgeting_experience TEXT
+            """
+        )
+
+    if "risk_tolerance" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN risk_tolerance TEXT
+            """
+        )
+
+    if "target_savings_rate" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN target_savings_rate REAL
+            """
+        )
+
+    if "contributes_to_retirement" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN contributes_to_retirement INTEGER
+            """
+        )
+
+    if "monthly_retirement_contribution" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN monthly_retirement_contribution REAL
+            """
+        )
+
+    if "primary_financial_concern" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN primary_financial_concern TEXT
+            """
+        )
+
     conn.commit()
     conn.close()
 
@@ -242,6 +290,12 @@ def get_financial_profile():
             primary_financial_goal,
             has_emergency_fund,
             emergency_fund_balance,
+            budgeting_experience,
+            risk_tolerance,
+            target_savings_rate,
+            contributes_to_retirement,
+            monthly_retirement_contribution,
+            primary_financial_concern,
             profile_completed
         FROM financial_profile
         WHERE id = 1
