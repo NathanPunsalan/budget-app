@@ -118,16 +118,29 @@ class FinanceEngine:
     @staticmethod
     def _build_budget_usage_rows(budget_usage):
         rows = []
+
         for row in budget_usage:
             monthly_budget = row["monthly_budget"] or 0
             actual = row["actual"] or 0
-            percent_used = (actual / monthly_budget * 100) if monthly_budget > 0 else 0
+
+            percent_used = (
+                actual / monthly_budget * 100
+                if monthly_budget > 0
+                else 0
+            )
+
+            remaining_amount = max(monthly_budget - actual, 0)
+            over_amount = max(actual - monthly_budget, 0)
+
             rows.append({
                 "category_name": row["category_name"],
                 "monthly_budget": monthly_budget,
                 "actual": actual,
                 "percent_used": percent_used,
                 "bar_width": min(percent_used, 100),
+                "remaining_amount": remaining_amount,
+                "over_amount": over_amount,
+                "is_over_budget": actual > monthly_budget,
             })
         return rows
 
