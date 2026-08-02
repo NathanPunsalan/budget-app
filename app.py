@@ -8,6 +8,7 @@ from database import (
     get_financial_profile,
     init_db,
     save_financial_profile,
+    save_financial_profile_step2,
 )
 
 from finance_engine import FinanceEngine
@@ -408,7 +409,7 @@ def financial_profile():
         ):
             return render_template(
                 "financial_profile.html",
-                error="Please select a valid option for every quesetion."
+                error="Please select a valid option for every question."
             )
 
         save_financial_profile(
@@ -417,14 +418,170 @@ def financial_profile():
             pay_frequency,
         )
     
-        return redirect(url_for("financial_profile"))
+        return redirect(url_for("financial_profile_step2"))
     
     profile = get_financial_profile()
 
     return render_template(
         "financial_profile.html",
-        profile = profile,
+        profile=profile,
         )
+
+@app.route("/financial-profile/step-2", methods=["GET", "POST"])
+def financial_profile_step2():
+    if request.method == "POST":
+        expected_monthly_income = request.form.get(
+            "expected_monthly_income",
+            ""
+        ).strip()
+
+        housing_type = request.form.get(
+            "housing_type",
+            ""
+        ).strip()
+
+        primary_financial_goal = request.form.get(
+            "primary_financial_goal",
+            ""
+        ).strip()
+
+        has_emergency_fund = request.form.get(
+            "has_emergency_fund",
+            ""
+        ).strip()
+
+        emergency_fund_balance = request.form.get(
+            "emergency_fund_balance",
+            ""
+        ).strip()
+
+        valid_housing_types = {
+            "rent",
+            "own",
+            "family",
+            "military_housing",
+            "other",
+        }
+
+        valid_financial_goals = {
+            "emergency_fund",
+            "pay_off_debt",
+            "save_for_house",
+            "retirement",
+            "increase_investments",
+            "general_budgeting",
+            "other",
+        }
+
+        if housing_type not in valid_housing_types:
+            return render_template(
+                "financial_profile_step2.html",
+                profile=get_financial_profile(),
+                error="Please select a valid housing type."
+            )
+
+        if primary_financial_goal not in valid_financial_goals:
+            return render_template(
+                "financial_profile_step2.html",
+                profile=get_financial_profile(),
+                error="Please select a valid financial goal."
+            )
+
+        if has_emergency_fund not in {"yes", "no"}:
+            return render_template(
+                "financial_profile_step2.html",
+                profile=get_financial_profile(),
+                error="Please indicate whether you have an emergency fund."
+            )
+
+        try:
+            expected_monthly_income = float(expected_monthly_income)
+
+            if expected_monthly_income < 0:
+                raise ValueError
+
+        except ValueError:
+            return render_template(
+                "financial_profile_step2.html",
+                profile=get_financial_profile(),
+                error="Expected monthly income must be a valid non-negative amount."
+            )
+
+        if has_emergency_fund == "yes":
+            try:
+                emergency_fund_balance = float(emergency_fund_balance)
+
+                if emergency_fund_balance < 0:
+                    raise ValueError
+
+            except ValueError:
+                return render_template(
+                    "financial_profile_step2.html",
+                    profile=get_financial_profile(),
+                    error="Emergency fund balance must be a non-negative amount."
+                )
+        else:
+            emergency_fund_balance = 0
+
+        save_financial_profile_step2(
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            1 if has_emergency_fund == "yes" else 0,
+            emergency_fund_balance,
+        )
+
+        return redirect(url_for("financial_profile_step2"))
+
+    profile = get_financial_profile()
+
+    return render_template(
+        "financial_profile_step2.html",
+        profile = profile,
+    )
+
+def save_financial_profile_step2(
+    expected_monthly_income,
+    housing_type,
+    primary_financial_goal,
+    has_emergency_fund,
+    emergency_fund_balance,
+):
+    """Save the user's Step 2 financial profile information."""
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """
+        INSERT INTO financial_profile (
+            id,
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            has_emergency_fund,
+            emergency_fund_balance,
+            updated_at
+        )
+        VALUES (1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+
+        ON CONFLICT(id) DO UPDATE SET
+            expected_monthly_income = excluded.expected_monthly_income,
+            housing_type = excluded.housing_type,
+            primary_financial_goal = excluded.has_emergency_fund,
+            emergency_fund_balance = excluded.emergency_fund_balance,
+            updated_at = CURRENT_TIMESTAMP
+        """,
+        (
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            has_emergency_fund,
+            emergency_fund_balance,
+        ),
+    )
+
+    conn.commit()
+    conn.close()
 
 if __name__ == "__main__":
     init_db()

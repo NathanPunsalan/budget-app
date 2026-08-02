@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Profile - Step 2{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Financial Profile</h1>
+        <p>
+            Tell us about your current financial situation so the app can provide
+            more useful budgeting guidance.
+        </p>
+    </div>
+</section>
+
+<div class="profile-progress">
+    <div class="progress-header">
+        <span>Profile progress</span>
+        <span>Step 2 of 4</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" style="width: 50%;"></div>
+    </div>
+</div>
+
+<section class="card profile-card">
+    <h2>Financial Overview</h2>
+
+    <p class="section-description">
+        These details will help personalize your budget and future recommendations.
+    </p>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form
+        method="POST"
+        action="{{ url_for('financial_profile_step2') }}"
+        class="profile-form"
+    >
+        <div class="form-group">
+            <label for="expected_monthly_income">
+                Expected monthly income
+            </label>
+
+            <input
+                type="number"
+                id="expected_monthly_income"
+                name="expected_monthly_income"
+                min="0"
+                step="0.01"
+                value="{% if profile and profile['expected_monthly_income'] is not none %}{{ profile['expected_monthly_income'] }}{% endif %}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="housing_type">Housing type</label>
+
+            <select
+                id="housing_type"
+                name="housing_type"
+                required
+            >
+                <option value="">Select housing type</option>
+
+                <option
+                    value="rent"
+                    {% if profile and profile["housing_type"] == "rent" %}
+                        selected
+                    {% endif %}
+                >
+                    Rent
+                </option>
+
+                <option
+                    value="own"
+                    {% if profile and profile["housing_type"] == "own" %}
+                        selected
+                    {% endif %}
+                >
+                    Own
+                </option>
+
+                <option
+                    value="family"
+                    {% if profile and profile["housing_type"] == "family" %}
+                        selected
+                    {% endif %}
+                >
+                    Live with family
+                </option>
+
+                <option
+                    value="military_housing"
+                    {% if profile and profile["housing_type"] == "military_housing" %}
+                        selected
+                    {% endif %}
+                >
+                    Military housing
+                </option>
+
+                <option
+                    value="other"
+                    {% if profile and profile["housing_type"] == "other" %}
+                        selected
+                    {% endif %}
+                >
+                    Other
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="primary_financial_goal">
+                Primary financial goal
+            </label>
+
+            <select
+                id="primary_financial_goal"
+                name="primary_financial_goal"
+                required
+            >
+                <option value="">Select primary financial goal</option>
+
+                <option
+                    value="emergency_fund"
+                    {% if profile and profile["primary_financial_goal"] == "emergency_fund" %}
+                        selected
+                    {% endif %}
+                >
+                    Build an emergency fund
+                </option>
+
+                <option
+                    value="pay_off_debt"
+                    {% if profile and profile["primary_financial_goal"] == "pay_off_debt" %}
+                        selected
+                    {% endif %}
+                >
+                    Pay off debt
+                </option>
+
+                <option
+                    value="save_for_house"
+                    {% if profile and profile["primary_financial_goal"] == "save_for_house" %}
+                        selected
+                    {% endif %}
+                >
+                    Save for a house
+                </option>
+
+                <option
+                    value="retirement"
+                    {% if profile and profile["primary_financial_goal"] == "retirement" %}
+                        selected
+                    {% endif %}
+                >
+                    Save for retirement
+                </option>
+
+                <option
+                    value="increase_investments"
+                    {% if profile and profile["primary_financial_goal"] == "increase_investments" %}
+                        selected
+                    {% endif %}
+                >
+                    Increase investments
+                </option>
+
+                <option
+                    value="general_budgeting"
+                    {% if profile and profile["primary_financial_goal"] == "general_budgeting" %}
+                        selected
+                    {% endif %}
+                >
+                    Improve general budgeting
+                </option>
+
+                <option
+                    value="other"
+                    {% if profile and profile["primary_financial_goal"] == "other" %}
+                        selected
+                    {% endif %}
+                >
+                    Other
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="has_emergency_fund">
+                Do you currently have an emergency fund?
+            </label>
+
+            <select
+                id="has_emergency_fund"
+                name="has_emergency_fund"
+                required
+            >
+                <option value="">Select an option</option>
+
+                <option
+                    value="yes"
+                    {% if profile and profile["has_emergency_fund"] == 1 %}
+                        selected
+                    {% endif %}
+                >
+                    Yes
+                </option>
+
+                <option
+                    value="no"
+                    {% if profile and profile["has_emergency_fund"] == 0 %}
+                        selected
+                    {% endif %}
+                >
+                    No
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="emergency_fund_balance">
+                Emergency fund balance
+            </label>
+
+            <input
+                type="number"
+                id="emergency_fund_balance"
+                name="emergency_fund_balance"
+                min="0"
+                step="0.01"
+                value="{% if profile and profile['emergency_fund_balance'] is not none %}{{ profile['emergency_fund_balance'] }}{% endif %}"
+            >
+        </div>
+
+        <div class="form-actions">
+            <a
+                href="{{ url_for('financial_profile') }}"
+                class="button-link secondary-link"
+            >
+                Back
+            </a>
+
+            <button type="submit" class="primary-button">
+                Save &amp; Continue
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

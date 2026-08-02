@@ -81,9 +81,67 @@ def init_db():
         """
     )
 
-    transaction_columns = [row[1] for row in conn.execute("PRAGMA table_info(transactions)").fetchall()]
+    transaction_columns = [
+        row[1]
+        for row in conn.execute(
+            "PRAGMA table_info(transactions)"
+        ).fetchall()
+    ]
+
     if "generated_from_recurring_id" not in transaction_columns:
-        conn.execute("ALTER TABLE transactions ADD COLUMN generated_from_recurring_id INTEGER")
+        conn.execute(
+            """
+            ALTER TABLE transactions
+            ADD COLUMN generated_from_recurring_id INTEGER
+            """
+        )
+
+    financial_profile_columns = [
+        row[1]
+        for row in conn.execute(
+            "PRAGMA table_info(financial_profile)"
+        ).fetchall()
+    ]
+
+    if "expected_monthly_income" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN expected_monthly_income REAL
+            """
+        )
+
+    if "housing_type" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN housing_type TEXT
+            """
+        )
+
+    if "primary_financial_goal" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN primary_financial_goal TEXT
+            """
+        )
+
+    if "has_emergency_fund" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN has_emergency_fund INTEGER
+            """
+        )
+
+    if "emergency_fund_balance" not in financial_profile_columns:
+        conn.execute(
+            """
+            ALTER TABLE financial_profile
+            ADD COLUMN emergency_fund_balance REAL
+            """
+        )
 
     conn.commit()
     conn.close()
@@ -91,7 +149,7 @@ def init_db():
 def save_financial_profile(
         employment_status,
         income_type,
-        pay_frequency
+        pay_frequency,
 ):
     """Create or update the user's financial profile."""
 
@@ -124,6 +182,50 @@ def save_financial_profile(
     conn.commit()
     conn.close()
 
+def save_financial_profile_step2(
+    expected_monthly_income,
+    housing_type,
+    primary_financial_goal,
+    has_emergency_fund,
+    emergency_fund_balance,
+):
+    """Save the user's Step 2 financial profile information."""
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """
+        INSERT INTO financial_profile (
+            id,
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            has_emergency_fund,
+            emergency_fund_balance,
+            updated_at
+        )
+        VALUES (1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+
+        ON CONFLICT(id) DO UPDATE SET
+            expected_monthly_income = excluded.expected_monthly_income,
+            housing_type = excluded.housing_type,
+            primary_financial_goal = excluded.primary_financial_goal,
+            has_emergency_fund = excluded.has_emergency_fund,
+            emergency_fund_balance = excluded.emergency_fund_balance,
+            updated_at = CURRENT_TIMESTAMP
+        """,
+        (
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            has_emergency_fund,
+            emergency_fund_balance,
+        ),
+    )
+
+    conn.commit()
+    conn.close()
+
 def get_financial_profile():
     """Return the user's saved financial profile"""
 
@@ -134,7 +236,13 @@ def get_financial_profile():
         SELECT
             employment_status,
             income_type,
-            pay_frequency
+            pay_frequency,
+            expected_monthly_income,
+            housing_type,
+            primary_financial_goal,
+            has_emergency_fund,
+            emergency_fund_balance,
+            profile_completed
         FROM financial_profile
         WHERE id = 1
         """
