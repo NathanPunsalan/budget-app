@@ -220,6 +220,14 @@ th {
     border-radius: 999px;
 }
 
+.bar-fill.under-budget {
+    background: #15a43a;
+}
+
+.bar-fill.near-budget {
+    background: #f59e0b;
+}
+
 .bar-fill.over-budget {
     background: #dc2626;
 }

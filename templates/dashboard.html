@@ -142,15 +142,32 @@
                 
                 <div class="bar-track">
                     <div
-                        class="bar-fill {% if row.percent_used > 100 %}over-budget{% endif %}"
+                        class="bar-fill
+                            {% if row.percent_used > 100 %}
+                                over-budget
+                            {% elif row.percent_used >= 80 %}
+                                near-budget
+                            {% else %}
+                                under-budget
+                            {% endif %}"
                         style="width: {{ row.bar_width }}%;">
                     </div>
-                </div>
-
                 <div class="bar-subtext">
                     ${{ "%.2f"|format(row.actual) }}
                     of
                     ${{ "%.2f"|format(row.monthly_budget) }}
+                </div>
+
+                <div class="bar-subtext">
+                    {% if row.is_over_budget %}
+                        <span class="status over">
+                            ${{ "%.2f"|format(row.over_amount) }} over budget
+                        </span>
+                    {% else %}
+                        <span class="status good">
+                            ${{ "%.2f"|format(row.remaining_amount) }} remaining
+                        </span>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}
