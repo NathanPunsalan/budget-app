@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Profile - Step 3{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Financial Profile</h1>
+        <p>
+            Tell us about your financial preferences so the app can provide
+            more relevant guidance and recommendations.
+        </p>
+    </div>
+</section>
+
+<div class="profile-progress">
+    <div class="progress-header">
+        <span>Profile progress</span>
+        <span>Step 3 of 4</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" style="width: 75%;"></div>
+    </div>
+</div>
+
+<section class="card profile-card">
+    <h2>Financial Preferences &amp; Goals</h2>
+
+    <p class="section-description">
+        These preferences will help personalize your future budgeting insights.
+    </p>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form
+        method="POST"
+        action="{{ url_for('financial_profile_step3') }}"
+        class="profile-form"
+    >
+        <div class="form-group">
+            <label>Budgeting Experience</label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="budgeting_experience"
+                    value="beginner"
+                    {% if profile and profile["budgeting_experience"] == "beginner" %}
+                        checked
+                    {% endif %}
+                    required
+                >
+                Beginner
+            </label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="budgeting_experience"
+                    value="intermediate"
+                    {% if profile and profile["budgeting_experience"] == "intermediate" %}
+                        checked
+                    {% endif %}
+                >
+                Intermediate
+            </label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="budgeting_experience"
+                    value="advanced"
+                    {% if profile and profile["budgeting_experience"] == "advanced" %}
+                        checked
+                    {% endif %}
+                >
+                Advanced
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label>Investment Risk Tolerance</label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="risk_tolerance"
+                    value="conservative"
+                    {% if profile and profile["risk_tolerance"] == "conservative" %}
+                        checked
+                    {% endif %}
+                    required
+                >
+                Conservative
+            </label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="risk_tolerance"
+                    value="moderate"
+                    {% if profile and profile["risk_tolerance"] == "moderate" %}
+                        checked
+                    {% endif %}
+                >
+                Moderate
+            </label>
+
+            <label class="radio-label">
+                <input
+                    type="radio"
+                    name="risk_tolerance"
+                    value="aggressive"
+                    {% if profile and profile["risk_tolerance"] == "aggressive" %}
+                        checked
+                    {% endif %}
+                >
+                Aggressive
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="target_savings_rate">
+                Target Savings Rate (%)
+            </label>
+
+            <input
+                type="number"
+                id="target_savings_rate"
+                name="target_savings_rate"
+                min="0"
+                max="100"
+                step="0.1"
+                placeholder="20"
+                value="{% if profile and profile['target_savings_rate'] is not none %}{{ profile['target_savings_rate'] }}{% endif %}"
+                required
+            >
+
+            <p class="form-help">
+                Enter the percentage of your monthly income you would like to save.
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label" for="contributes_to_retirement">
+                <input
+                    type="checkbox"
+                    id="contributes_to_retirement"
+                    name="contributes_to_retirement"
+                    value="yes"
+                    {% if profile and profile["contributes_to_retirement"] == 1 %}
+                        checked
+                    {% endif %}
+                >
+
+                I contribute to a retirement account
+            </label>
+        </div>
+
+        <div
+            class="form-group"
+            id="retirementContributionGroup"
+        >
+            <label for="monthly_retirement_contribution">
+                Monthly Retirement Contribution
+            </label>
+
+            <input
+                type="number"
+                id="monthly_retirement_contribution"
+                name="monthly_retirement_contribution"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value="{% if profile and profile['monthly_retirement_contribution'] is not none %}{{ profile['monthly_retirement_contribution'] }}{% endif %}"
+            >
+
+            <p class="form-help">
+                Enter your estimated monthly contribution across all retirement accounts.
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label for="primary_financial_concern">
+                Primary Financial Concern
+            </label>
+
+            <select
+                id="primary_financial_concern"
+                name="primary_financial_concern"
+                required
+            >
+                <option value="">Select your primary concern</option>
+
+                <option
+                    value="spending_too_much"
+                    {% if profile and profile["primary_financial_concern"] == "spending_too_much" %}
+                        selected
+                    {% endif %}
+                >
+                    Spending too much
+                </option>
+
+                <option
+                    value="paying_off_debt"
+                    {% if profile and profile["primary_financial_concern"] == "paying_off_debt" %}
+                        selected
+                    {% endif %}
+                >
+                    Paying off debt
+                </option>
+
+                <option
+                    value="building_savings"
+                    {% if profile and profile["primary_financial_concern"] == "building_savings" %}
+                        selected
+                    {% endif %}
+                >
+                    Building savings
+                </option>
+
+                <option
+                    value="investing"
+                    {% if profile and profile["primary_financial_concern"] == "investing" %}
+                        selected
+                    {% endif %}
+                >
+                    Investing
+                </option>
+
+                <option
+                    value="retirement"
+                    {% if profile and profile["primary_financial_concern"] == "retirement" %}
+                        selected
+                    {% endif %}
+                >
+                    Planning for retirement
+                </option>
+
+                <option
+                    value="irregular_income"
+                    {% if profile and profile["primary_financial_concern"] == "irregular_income" %}
+                        selected
+                    {% endif %}
+                >
+                    Irregular income
+                </option>
+
+                <option
+                    value="other"
+                    {% if profile and profile["primary_financial_concern"] == "other" %}
+                        selected
+                    {% endif %}
+                >
+                    Other
+                </option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <a
+                href="{{ url_for('financial_profile_step2') }}"
+                class="button-link secondary-link"
+            >
+                Back
+            </a>
+
+            <button type="submit" class="primary-button">
+                Save &amp; Continue
+            </button>
+        </div>
+    </form>
+</section>
+
+<script>
+    const retirementCheckbox =
+        document.getElementById("contributes_to_retirement");
+
+    const retirementContributionGroup =
+        document.getElementById("retirementContributionGroup");
+
+    function updateRetirementContributionVisibility() {
+        if (retirementCheckbox.checked) {
+            retirementContributionGroup.style.display = "flex";
+        } else {
+            retirementContributionGroup.style.display = "none";
+        }
+    }
+
+    retirementCheckbox.addEventListener(
+        "change",
+        updateRetirementContributionVisibility
+    );
+
+    updateRetirementContributionVisibility();
+</script>
+{% endblock %}

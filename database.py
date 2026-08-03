@@ -274,6 +274,56 @@ def save_financial_profile_step2(
     conn.commit()
     conn.close()
 
+def save_financial_profile_step3(
+    budgeting_experience,
+    risk_tolerance,
+    target_savings_rate,
+    contributes_to_retirement,
+    monthly_retirement_contribution,
+    primary_financial_concern,
+):
+    """Save the user's Step 3 financial preference information."""
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """
+        INSERT INTO financial_profile (
+            id,
+            budgeting_experience,
+            risk_tolerance,
+            target_savings_rate,
+            contributes_to_retirement,
+            monthly_retirement_contribution,
+            primary_financial_concern,
+            updated_at
+        )
+        VALUES (1, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        
+        ON CONFLICT(id) DO UPDATE SET
+            budgeting_experience = excluded.budgeting_experience,
+            risk_tolerance = excluded.risk_tolerance,
+            target_savings_rate = excluded.target_savings_rate,
+            contributes_to_retirement = excluded.contributes_to_retirement,
+            monthly_retirement_contribution =
+                excluded.monthly_retirement_contribution,
+            primary_financial_concern = 
+                excluded.primary_financial_concern,
+            updated_at = CURRENT_TIMESTAMP
+        """,
+        (
+            budgeting_experience,
+            risk_tolerance,
+            target_savings_rate,
+            contributes_to_retirement,
+            monthly_retirement_contribution,
+            primary_financial_concern,
+        ),
+    )
+
+    conn.commit()
+    conn.close()
+
 def get_financial_profile():
     """Return the user's saved financial profile"""
 

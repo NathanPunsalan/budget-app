@@ -9,6 +9,7 @@ from database import (
     init_db,
     save_financial_profile,
     save_financial_profile_step2,
+    save_financial_profile_step3,
 )
 
 from finance_engine import FinanceEngine
@@ -523,12 +524,140 @@ def financial_profile_step2():
             emergency_fund_balance,
         )
 
-        return redirect(url_for("financial_profile_step2"))
+        return redirect(url_for("financial_profile_step3"))
 
     profile = get_financial_profile()
 
     return render_template(
         "financial_profile_step2.html",
+        profile=profile,
+    )
+
+@app.route("/financial-profile/step-3", methods=["GET", "POST"])
+def financial_profile_step3():
+    if request.method == "POST":
+        budgeting_experience = request.form.get(
+            "budgeting_experience",
+            "",
+        ).strip()
+
+        risk_tolerance = request.form.get(
+            "risk_tolerance",
+            "",
+        ).strip()
+
+        target_savings_rate = request.form.get(
+            "target_savings_rate",
+            "",
+        ).strip()
+
+        contributes_to_retirement = (
+            request.form.get("contributes_to_retirement") == "yes"
+        )
+
+        monthly_retirement_contribution = request.form.get(
+            "monthly_retirement_contribution",
+            "",
+        ).strip()
+
+        primary_financial_concern = request.form.get(
+            "primary_financial_concern",
+            "",
+        ).strip()
+
+        valid_budgeting_experiences = {
+            "beginner",
+            "intermediate",
+            "advanced",
+        }
+
+        valid_risk_tolerances = {
+            "conservative",
+            "moderate",
+            "aggressive",
+        }
+
+        valid_financial_concerns = {
+            "spending_too_much",
+            "paying_off_debt",
+            "building_savings",
+            "investing",
+            "retirement",
+            "irregular_income",
+            "other",
+        }
+
+        if budgeting_experience not in valid_budgeting_experiences:
+            return render_template(
+                "financial_profile_step3.html",
+                profile=get_financial_profile(),
+                error="Please select your budgeting experience."
+            )
+
+        if risk_tolerance not in valid_risk_tolerances:
+            return render_template(
+                "financial_profile_step3.html",
+                profile=get_financial_profile(),
+                error="Please select a valid risk tolerance."
+            )
+
+        if primary_financial_concern not in valid_financial_concerns:
+            return render_template(
+                "financial_profile_step3.html",
+                profile=get_financial_profile(),
+                error="Please select your primary financial concern.",
+            )
+
+        try:
+            target_savings_rate = float(target_savings_rate)
+
+            if not 0 <= target_savings_rate <= 100:
+                raise ValueError
+
+        except ValueError:
+            return render_template(
+                "financial_profile_step3.html",
+                profile=get_financial_profile(),
+                error="Target savings rate must be between 0 and 100.",
+            )
+
+        if contributes_to_retirement:
+            try:
+                monthly_retirement_contribution = float(
+                    monthly_retirement_contribution
+                )
+
+                if monthly_retirement_contribution < 0:
+                    raise ValueError
+
+            except ValueError:
+                return render_template(
+                    "financial_profile_step3.html",
+                    profile=get_financial_profile(),
+                    error=(
+                        "Monthly retirement contribution must be "
+                        "a valid non-negative amount."
+                    ),
+                )
+
+        else:
+            monthly_retirement_contribution = 0
+
+        save_financial_profile_step3(
+            budgeting_experience,
+            risk_tolerance,
+            target_savings_rate,
+            int(contributes_to_retirement),
+            monthly_retirement_contribution,
+            primary_financial_concern,
+        )
+
+        return redirect(url_for("financial_profile_step3"))
+
+    profile = get_financial_profile()
+
+    return render_template(
+        "financial_profile_step3.html",
         profile=profile,
     )
 

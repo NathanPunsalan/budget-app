@@ -383,6 +383,8 @@ th {
 .form-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
 }
 
 .form-help {
@@ -390,6 +392,22 @@ th {
     color: #6b7280;
     font-size: 0.9rem;
     line-height: 1.4;
+}
+
+.checkbox-label,
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.checkbox-label input,
+.radio-label input {
+    width: auto;
+    margin: 0;
+    flex-shrink: 0;
 }
 
 .primary-button {
