@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Profile - Step 4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Financial Profile</h1>
+        <p>
+            Review your information before completing your financial profile.
+        </p>
+    </div>
+</section>
+
+<div class="profile-progress">
+    <div class="progress-header">
+        <span>Profile progress</span>
+        <span>Step 4 of 4</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" style="width: 100%;"></div>
+    </div>
+</div>
+
+<section class="card profile-card">
+    <h2>Review &amp; Complete</h2>
+
+    <p class="section-description">
+        Confirm that the information below is accurate before finishing setup.
+    </p>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <div class="profile-review">
+        <section class="review-section">
+            <h3>Employment &amp; Income</h3>
+
+            <div class="review-row">
+                <span>Employment Status</span>
+                <strong>
+                    {{ profile["employment_status"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Income Type</span>
+                <strong>
+                    {{ profile["income_type"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Pay Frequency</span>
+                <strong>
+                    {{ profile["pay_frequency"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+        </section>
+
+        <section class="review-section">
+            <h3>Financial Overview</h3>
+
+            <div class="review-row">
+                <span>Estimated Monthly Income</span>
+                <strong>
+                    ${{ "%.2f"|format(profile["expected_monthly_income"]) }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Housing Type</span>
+                <strong>
+                    {{ profile["housing_type"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Primary Financial Goal</span>
+                <strong>
+                    {{ profile["primary_financial_goal"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Emergency Fund</span>
+                <strong>
+                    {% if profile["has_emergency_fund"] == 1 %}
+                        Yes — ${{ "%.2f"|format(profile["emergency_fund_balance"]) }}
+                    {% else %}
+                        No
+                    {% endif %}
+                </strong>
+            </div>
+        </section>
+
+        <section class="review-section">
+            <h3>Financial Preferences &amp; Goals</h3>
+
+            <div class="review-row">
+                <span>Budgeting Experience</span>
+                <strong>
+                    {{ profile["budgeting_experience"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Risk Tolerance</span>
+                <strong>
+                    {{ profile["risk_tolerance"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Target Savings Rate</span>
+                <strong>
+                    {{ "%.1f"|format(profile["target_savings_rate"]) }}%
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Retirement Contributions</span>
+                <strong>
+                    {% if profile["contributes_to_retirement"] == 1 %}
+                        Yes — ${{ "%.2f"|format(profile["monthly_retirement_contribution"]) }}
+                        per month
+                    {% else %}
+                        No
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="review-row">
+                <span>Primary Financial Concern</span>
+                <strong>
+                    {{ profile["primary_financial_concern"] | replace("_", " ") | title }}
+                </strong>
+            </div>
+        </section>
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('financial_profile_step4') }}"
+        class="profile-form"
+    >
+        <div class="form-actions">
+            <a
+                href="{{ url_for('financial_profile_step3') }}"
+                class="button-link secondary-link"
+            >
+                Back
+            </a>
+
+            <button type="submit" class="primary-button">
+                Finish Setup
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

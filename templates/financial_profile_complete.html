@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Profile Complete{% endblock %}
+
+{% block content %}
+<section class="card profile-card completion-card">
+    <div class="completion-icon">✓</div>
+
+    <h1>Financial Profile Complete</h1>
+
+    <p>
+        Your profile has been saved successfully. Your dashboard and future
+        financial insights can now use the information you provided.
+    </p>
+
+    <div class="completion-actions">
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="button-link"
+        >
+            Continue to Dashboard
+        </a>
+
+        <a
+            href="{{ url_for('financial_profile') }}"
+            class="button-link secondary-link"
+        >
+            Review or Edit Profile
+        </a>
+    </div>
+</section>
+{% endblock %}

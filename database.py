@@ -324,6 +324,23 @@ def save_financial_profile_step3(
     conn.commit()
     conn.close()
 
+def complete_financial_profile():
+    """Mark the financial profile as complete"""
+
+    conn = get_db_connection()
+
+    conn.execute(
+        """
+        UPDATE financial_profile
+        SET profile_completed = 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+        """
+    )
+
+    conn.commit()
+    conn.close()
+
 def get_financial_profile():
     """Return the user's saved financial profile"""
 

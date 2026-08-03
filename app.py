@@ -4,6 +4,7 @@ import calendar
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from database import (
+    complete_financial_profile,
     get_db_connection,
     get_financial_profile,
     init_db,
@@ -652,13 +653,72 @@ def financial_profile_step3():
             primary_financial_concern,
         )
 
-        return redirect(url_for("financial_profile_step3"))
+        return redirect(url_for("financial_profile_step4"))
 
     profile = get_financial_profile()
 
     return render_template(
         "financial_profile_step3.html",
         profile=profile,
+    )
+
+@app.route("/financial-profile/step-4", methods=["GET", "POST"])
+def financial_profile_step4():
+    profile = get_financial_profile()
+
+    if profile is None:
+        return redirect(url_for("financial_profile"))
+
+    required_fields = [
+        "employment_status",
+        "income_type",
+        "pay_frequency",
+        "expected_monthly_income",
+        "housing_type",
+        "primary_financial_goal",
+        "has_emergency_fund",
+        "budgeting_experience",
+        "risk_tolerance",
+        "target_savings_rate",
+        "contributes_to_retirement",
+        "primary_financial_concern",
+    ]
+
+    missing_fields = [
+        field_name
+        for field_name in required_fields
+        if profile[field_name] is None
+    ]
+
+    if missing_fields:
+        return render_template(
+            "financial_profile_step4.html",
+            profile=profile,
+            error=(
+                "Your profile is incomplete. Please return to the previous "
+                "steps and complete all required fields."
+            ),
+        )
+
+    if request.method == "POST":
+        complete_financial_profile()
+        return redirect(url_for("financial_profile_complete"))
+
+    return render_template(
+        "financial_profile_step4.html",
+        profile=profile,
+    )
+
+@app.route("/financial-profile/complete")
+def financial_profile_complete():
+    profile = get_financial_profile()
+
+    if profile is None or profile["profile_completed"] != 1:
+        return redirect(url_for("financial_profile"))
+
+    return render_template(
+        "financial_profile_complete.html",
+        profile=profile
     )
 
 if __name__ == "__main__":
