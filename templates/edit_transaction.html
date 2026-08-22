@@ -14,23 +14,27 @@
         <label for="description">Description</label>
         <input type="text" id="description" name="description" value="{{ transaction.description }}" required>
 
-        <label for="category_id">Category</label>
-        <select id="category_id" name="category_id">
-            <option value="">Uncategorized</option>
-            {% for category in categories %}
-            <option value="{{ category.id }}" {% if transaction.category_id == category.id %}selected{% endif %}>
-                {{ category.name }} — {{ category.type }}
-            </option>
-            {% endfor %}
-        </select>
-
         <label for="type">Type</label>
         <select id="type" name="type" required>
-            <option value="expense" {% if transaction.type == "expense" %}selected{% endif %}>Expense</option>
-            <option value="income" {% if transaction.type == "income" %}selected{% endif %}>Income</option>
-            <option value="savings" {% if transaction.type == "savings" %}selected{% endif %}>Savings</option>
-            <option value="investment" {% if transaction.type == "investment" %}selected{% endif %}>Investment</option>
+            <option value="expense" {% if transaction.type == "expense" %}selected{% endif %}>
+                Expense
+            </option>
+
+            <option value="income" {% if transaction.type == "income" %}selected{% endif %}>
+                Income
+            </option>
+
+            <option value="savings" {% if transaction.type == "savings" %}selected{% endif %}>
+                Savings
+            </option>
+
+            <option value="investment" {% if transaction.type == "investment" %}selected{% endif %}>
+                Investment
+            </option>
         </select>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id"></select>
 
         <label for="amount">Amount</label>
         <input type="number" step="0.01" id="amount" name="amount" value="{{ transaction.amount }}" required>
@@ -42,4 +46,79 @@
         <a class="button-link secondary-link" href="{{ url_for('transactions', month=month) }}">Cancel</a>
     </form>
 </section>
+
+<script>
+    const transactionTypeSelect =
+        document.getElementById("type");
+
+    const categorySelect = 
+        document.getElementById("category_id");
+
+    const categories = [
+        {% for category in categories %} {
+            id: {{ category.id | tojson }},
+            name: {{ category.name | tojson }},
+            type: {{ category.type | tojson }}
+        } {% if not loop.last %}, {% endif %}
+        {% endfor %}
+    ];
+
+    const originalCategoryId = 
+        {{ transaction.category_id | tojson }};
+
+    function updateCategoryOptions(preserveSelection = false) {
+        const selectedType = transactionTypeSelect.value;
+
+        categorySelect.innerHTML = "";
+
+        const uncategorizedOption =
+            document.createElement("option");
+
+        uncategorizedOption.value = "";
+        uncategorizedOption.textContent = "Uncategorized";
+
+        categorySelect.appendChild(uncategorizedOption);
+
+        const matchingCategories = categories.filter(
+            category => category.type === selectedType
+        );
+
+        matchingCategories.forEach(category => {
+            const option = document.createElement("option");
+
+            option.value = category.id;
+            option.textContent = category.name;
+
+            if (
+                preserveSelection &&
+                originalCategoryId !== null &&
+                category.id === originalCategoryId
+            ) {
+                option.selected = true;
+            }
+
+            categorySelect.appendChild(option);
+        });
+
+        if (matchingCategories.length === 0) {
+            const emptyOption =
+                document.createElement("option");
+
+            emptyOption.value = "";
+            emptyOption.textContent = 
+                `No ${selectedType} categories available`;
+
+            emptyOption.disabled = true;
+
+            categorySelect.appendChild(emptyOption);
+        }
+    }
+
+    transactionTypeSelect.addEventListener(
+        "change",
+        () => updateCategoryOptions(false)
+    );
+
+    updateCategoryOptions(true);
+</script>
 {% endblock %}
