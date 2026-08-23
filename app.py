@@ -158,23 +158,115 @@ def transactions():
         transaction_date = request.form.get("transaction_date") or date.today().isoformat()
         description = request.form.get("description", "").strip()
         category_id = request.form.get("category_id") or None
-        transaction_type = request.form.get("type")
-        amount = float(request.form.get("amount", 0) or 0)
+        transaction_type = request.form.get("type", "").strip()
         notes = request.form.get("notes", "").strip()
 
-        if description and amount > 0:
+        valid_transaction_types = {
+            "income",
+            "expense",
+            "savings",
+            "investment",
+        }
+
+        try:
+            amount = float(request.form.get("amount", 0) or 0)
+
+        except ValueError:
+            amount = 0
+
+        error = None
+
+        if not description:
+            error = "Please enter a transaction description."
+
+        elif transaction_type not in valid_transaction_types:
+            error = "Please select a valid transaction type."
+
+        elif amount <= 0:
+            error = "Transaction amount must be greater than zero."
+
+        elif category_id is not None:
+            category = conn.execute(
+                """
+                SELECT id, type
+                FROM categories
+                WHERE id = ?
+                """,
+                (category_id,),
+            ).fetchone()
+
+            if category is None:
+                error = "Please select a valid category."
+
+            elif category["type"] != transaction_type:
+                error = (
+                    "The selected category does not match "
+                    "the transaction type."
+                )
+
+        if error is None:
             conn.execute(
                 """
                 INSERT INTO transactions
                     (transaction_date, description, category_id, type, amount, notes)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (transaction_date, description, category_id, transaction_type, amount, notes),
+                (
+                    transaction_date,
+                    description,
+                    category_id,
+                    transaction_type,
+                    amount,
+                    notes,
+                ),
             )
+
             conn.commit()
+            conn.close()
+
+            return redirect(
+                url_for(
+                    "transactions",
+                    month=transaction_date[:7],
+                )
+            )
+
+        categories = conn.execute(
+            "SELECT * FROM categories ORDER BY type, name"
+        ).fetchall()
+
+        transaction_rows = conn.execute(
+            """
+            SELECT t.*, c.name AS category_name
+            FROM transactions t
+            LEFT JOIN categories c ON t.category_id = c.id
+            WHERE substr(t.transaction_date, 1, 7) = ?
+            ORDER BY t.transaction_date DESC, t.id DESC
+            """,
+            (month,),
+        ).fetchall()
 
         conn.close()
-        return redirect(url_for("transactions", month=transaction_date[:7]))
+
+        form_data = {
+            "transaction_date": transaction_date,
+            "description": description,
+            "category_id": category_id,
+            "type": transaction_type,
+            "amount": request.form.get("amount", ""),
+            "notes": notes,
+        }
+
+        return render_template(
+            "transactions.html",
+            categories=categories,
+            transactions=transaction_rows,
+            today=transaction_date,
+            month=month,
+            available_months=get_available_months(month),
+            error=error,
+            form_data=form_data,
+        )
 
     categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
     transaction_rows = conn.execute(
@@ -213,11 +305,54 @@ def edit_transaction(transaction_id):
         transaction_date = request.form.get("transaction_date") or date.today().isoformat()
         description = request.form.get("description", "").strip()
         category_id = request.form.get("category_id") or None
-        transaction_type = request.form.get("type")
-        amount = float(request.form.get("amount", 0) or 0)
+
+        transaction_type = request.form.get("type", "").strip()
         notes = request.form.get("notes", "").strip()
 
-        if description and amount > 0:
+        valid_transaction_types = {
+            "income",
+            "expense",
+            "savings",
+            "investment",
+        }
+
+        try:
+            amount = float(request.form.get("amount", 0) or 0)
+
+        except ValueError:
+            amount = 0
+
+        error = None
+
+        if not description:
+            error = "Please enter a transaction description."
+
+        elif transaction_type not in valid_transaction_types:
+            error = "Please select a valid transaction type."
+
+        elif amount <= 0:
+            error = "Transaction amount must be greater than zero."
+
+        elif category_id is not None:
+            category = conn.execute(
+                """
+                SELECT id, type
+                FROM categories
+                WHERE id = ?
+                """,
+                (category_id,),
+            ).fetchone()
+
+            if category is None:
+                error = "Please select a valid category."
+
+            elif category["type"] != transaction_type:
+                error = (
+                    "The selected category does not match "
+                    "the transaction type."
+                )
+
+        if error is None:
             conn.execute(
                 """
                 UPDATE transactions
@@ -229,12 +364,50 @@ def edit_transaction(transaction_id):
                     notes = ?
                 WHERE id = ?
                 """,
-                (transaction_date, description, category_id, transaction_type, amount, notes, transaction_id),
+                (
+                    transaction_date,
+                    description,
+                    category_id,
+                    transaction_type,
+                    amount,
+                    notes,
+                    transaction_id,
+                ),
             )
+
             conn.commit()
+            conn.close()
+
+            return redirect(
+                url_for(
+                    "transactions",
+                    month=transaction_date[:7]
+                )
+            )
+
+        form_data = {
+            "transaction_date": transaction_date,
+            "description": description,
+            "category_id": category_id,
+            "type": transaction_type,
+            "amount": request.form.get("amount", ""),
+            "notes": notes,
+        }
+
+        categories = conn.execute(
+            "SELECT * FROM categories ORDER BY type, name"
+        ).fetchall()
 
         conn.close()
-        return redirect(url_for("transactions", month=transaction_date[:7]))
+
+        return render_template(
+            "edit_transaction.html",
+            transaction=transaction,
+            categories=categories,
+            month=transaction_date[:7],
+            error=error,
+            form_data=form_data,
+        )
 
     categories = conn.execute("SELECT * FROM categories ORDER BY type, name").fetchall()
     conn.close()

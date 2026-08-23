@@ -9,20 +9,63 @@
 
 <section class="panel">
     <h3>Add Transaction</h3>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
     <form method="POST" class="transaction-form">
         <label for="transaction_date">Date</label>
-        <input type="date" id="transaction_date" name="transaction_date" value="{{ today }}" required>
+        <input
+            type="date"
+            id="transaction_date"
+            name="transaction_date"
+            value="{{ form_data.transaction_date if form_data else today }}"
+            required
+        >
 
         <label for="description">Description</label>
-        <input type="text" id="description" name="description" placeholder="Paycheck, groceries, Roth IRA" required>
+       
+        <input
+            type="text"
+            id="description"
+            name="description"
+            placeholder="Paycheck, groceries, Roth IRA"
+            value="{{ form_data.description if form_data else '' }}"
+            required
+        >
 
         <label for="type">Type</label>
+        
         <select id="type" name="type" required>
             <option value="">Select Transaction Type</option>
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-            <option value="savings">Savings</option>
-            <option value="investment">Investment</option>
+
+            <option
+                value="expense"
+                {% if form_data and form_data.type == "expense" %}selected{% endif %}
+            >
+                Expense
+            </option>
+
+            <option
+                value="income"
+                {% if form_data and form_data.type == "income" %}selected{% endif %}
+            >
+                Income
+            </option>
+
+            <option
+                value="savings"
+                {% if form_data and form_data.type == "savings" %}selected{% endif %}
+            >
+                Savings
+            </option>
+
+            <option
+                value="investment"
+                {% if form_data and form_data.type == "investment" %}selected{% endif %}
+            >
+                Investment
+            </option>
+
         </select>
 
         <label for="category_id">Category</label>
@@ -31,10 +74,25 @@
         </select>
 
         <label for="amount">Amount</label>
-        <input type="number" step="0.01" id="amount" name="amount" placeholder="100.00" required>
+        
+        <input
+            type="number"
+            step="0.01"
+            id="amount"
+            name="amount"
+            placeholder="100.00"
+            value="{{ form_data.amount if form_data else '' }}"
+            required
+        >
 
         <label for="notes">Notes</label>
-        <textarea id="notes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+
+        <textarea
+            id="notes"
+            name="notes"
+            rows="3"
+            placeholder="Optional notes"
+        >{{ form_data.notes if form_data else '' }}</textarea>
 
         <button type="submit">Add Transaction</button>
     </form>
@@ -96,7 +154,10 @@
         {% endfor %}
     ];
 
-    function updateCategoryOptions() {
+    const selectedCategoryId = 
+        {{ form_data.category_id | tojson if form_data else 'null'}};
+
+    function updateCategoryOptions(preserveSelection = false) {
         const selectedType = transactionTypeSelect.value;
 
         categorySelect.innerHTML = "";
@@ -125,8 +186,18 @@
 
         matchingCategories.forEach(category => {
             const option = document.createElement("option");
+
             option.value = category.id;
             option.textContent = category.name;
+
+            if (
+                preserveSelection &&
+                selectedCategoryId !== null &&
+                String(category.id) === String(selectedCategoryId)
+            ) {
+                option.selected = true;
+            }
+
             categorySelect.appendChild(option);
         });
 
@@ -143,10 +214,10 @@
 
     transactionTypeSelect.addEventListener(
         "change",
-        updateCategoryOptions
+        () => updateCategoryOptions(false)
     );
 
-    updateCategoryOptions();
+    updateCategoryOptions(true);
 </script>
 
 {% endblock %}

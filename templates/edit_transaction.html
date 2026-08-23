@@ -7,40 +7,97 @@
 </section>
 
 <section class="panel">
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
     <form method="POST" class="transaction-form">
         <label for="transaction_date">Date</label>
-        <input type="date" id="transaction_date" name="transaction_date" value="{{ transaction.transaction_date }}" required>
+        
+        <input
+            type="date"
+            id="transaction_date"
+            name="transaction_date"
+            value="{{ form_data.transaction_date if form_data else transaction.transaction_date }}"
+            required
+        >
 
         <label for="description">Description</label>
-        <input type="text" id="description" name="description" value="{{ transaction.description }}" required>
+        
+        <input
+            type="text"
+            id="description"
+            name="description"
+            value="{{ form_data.description if form_data else transaction.description }}"
+            required
+        > 
 
         <label for="type">Type</label>
+
         <select id="type" name="type" required>
-            <option value="expense" {% if transaction.type == "expense" %}selected{% endif %}>
+            <option
+                value="expense"
+                {% if (form_data and form_data.type == "expense")
+                    or (not form_data and transaction.type == "expense") %}
+                    selected
+                {% endif %}
+            >
                 Expense
             </option>
 
-            <option value="income" {% if transaction.type == "income" %}selected{% endif %}>
-                Income
+            <option
+                value="income"
+                {% if (form_data and form_data.type == "income")
+                    or (not form_data and transaction.type == "income") %}
+                    selected
+                {% endif %}
+            >
+                Income   
             </option>
 
-            <option value="savings" {% if transaction.type == "savings" %}selected{% endif %}>
+            <option
+                value="savings"
+                {% if(form_data and form_data.type == "savings")
+                    or (not form_data and transaction.type == "savings") %}
+                    selected
+                {% endif %}
+            >
                 Savings
             </option>
 
-            <option value="investment" {% if transaction.type == "investment" %}selected{% endif %}>
+            <option
+                value="investment"
+                {% if (form_data and form_data.type == "investment")
+                    or (not form_data and transaction.type == "investment") %}
+                    selected
+                    {% endif %}
+            >
                 Investment
             </option>
+
         </select>
 
         <label for="category_id">Category</label>
         <select id="category_id" name="category_id"></select>
 
         <label for="amount">Amount</label>
-        <input type="number" step="0.01" id="amount" name="amount" value="{{ transaction.amount }}" required>
+        
+        <input
+            type="number"
+            step="0.01"
+            id="amount"
+            name="amount"
+            value="{{ form_data.amount if form_data else transaction.amount }}"
+            required
+        >
 
         <label for="notes">Notes</label>
-        <textarea id="notes" name="notes" rows="3">{{ transaction.notes }}</textarea>
+        
+        <textarea
+            id="notes"
+            name="notes"
+            rows="3"
+        >{{ form_data.notes if form_data else (transaction.notes or '') }}</textarea>
 
         <button type="submit">Save Changes</button>
         <a class="button-link secondary-link" href="{{ url_for('transactions', month=month) }}">Cancel</a>
@@ -64,7 +121,7 @@
     ];
 
     const originalCategoryId = 
-        {{ transaction.category_id | tojson }};
+        {{ (form_data.category_id if form_data else transaction.category_id) | tojson }};
 
     function updateCategoryOptions(preserveSelection = false) {
         const selectedType = transactionTypeSelect.value;
@@ -92,7 +149,7 @@
             if (
                 preserveSelection &&
                 originalCategoryId !== null &&
-                category.id === originalCategoryId
+                String(category.id) === String(originalCategoryId)
             ) {
                 option.selected = true;
             }
